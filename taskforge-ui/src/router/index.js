@@ -13,6 +13,12 @@ export const constantRoutes = [
     meta: { public: true },
   },
   {
+    path: '/share',
+    name: 'PublicShare',
+    component: () => import('@/views/public/share/index.vue'),
+    meta: { public: true, title: '文件分享' },
+  },
+  {
     path: '/',
     name: 'RootLayout',
     component: () => import('@/layout/index.vue'),
@@ -53,6 +59,12 @@ export const constantRoutes = [
         name: 'DocumentData',
         component: () => import('@/views/document/data/index.vue'),
         meta: { title: '文档记录' },
+      },
+      {
+        path: 'public/file',
+        name: 'PublicFile',
+        component: () => import('@/views/public/file/index.vue'),
+        meta: { title: '公共网盘' },
       },
       // 不能加 name：beforeEach 里 next({ ...to }) 会带着 name 停在 404，动态路由加完也匹配不到
       {

@@ -6,11 +6,23 @@
 
 ## 正在做
 
-- **下一刀**：后端 Sprint T 公共文件 / 前端 [14](./frontend/14-sprint-public-file.md)（或你指定其它 Sprint）。
-- **当前步骤**：S + F13 已验收并提交中。
-- **写到哪**：文档类型搜索保祖先路径；列表批量补项目/附件名。
+- **下一刀**：后端 Sprint U 消息 / 前端 [17](./frontend/17-sprint-message.md)（或你指定其它 Sprint）。
+- **当前步骤**：T + F14 已验收并提交中。
+- **写到哪**：公共网盘 + 分享链接联调冒烟通过。
 
 ## 已完成
+
+- **前端 Sprint 14 公共网盘**（2026-11-24 联调通过，对齐后端 T）：
+  - `api/public/{file,link}.js`；`views/public/file/index.vue`、`views/public/share/index.vue`。
+  - 常量路由 `/public/file`、公开页 `/share?token=`（`meta.public`）；匿名 open 用独立 axios。
+  - 面包屑进目录、上传/mkdir/重命名/删除/分享复制链接/停用。
+
+- **Sprint T 公共文件与分享**（2026-11-24 验收）：
+  - `/public/file`：list/mkdir/upload/rename/delete/download（仅本人或超管）。
+  - `/public/link`：create（UUID token，默认 7 天）、list、disable；`/public/link/open` 匿名白名单。
+  - T3：`pmhub_public_file_cache.hit_count` SQL +1。
+  - DDL/菜单：`sql/sprint-t-public-file.sql`、`sql/sprint-t-public-file-menu.sql`；指南：[20-sprint-t-code-guide.md](./backend/20-sprint-t-code-guide.md)。
+  - 冒烟：非空文件夹拒删；停用/删文件后 open 失败；匿名 open 成功。
 
 - **前端 Sprint 13 文档**（2026-11-24 联调通过，对齐后端 S）：
   - `api/document/{type,data}.js`；`views/document/{type,data}/index.vue`。

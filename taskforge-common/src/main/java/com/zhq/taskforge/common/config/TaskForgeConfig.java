@@ -48,4 +48,9 @@ public class TaskForgeConfig {
     public static String getAvatarPath() {
         return getProfile() + "/avatar";
     }
+
+    /** 公共网盘目录：{profile}/public，勿与 project/task 混用 */
+    public static String getPublicPath() {
+        return getProfile() + "/public";
+    }
 }

@@ -39,7 +39,7 @@ plan/
 | [17-sprint-q-system-task-gap.md](./backend/17-sprint-q-system-task-gap.md) | Q 系统/任务边角 | ✅ 代码（冒烟可补） |
 | [18-sprint-r-materials.md](./backend/18-sprint-r-materials.md) | R 物料 | ✅（[指南](./backend/18-sprint-r-code-guide.md)） |
 | [19-sprint-s-document.md](./backend/19-sprint-s-document.md) | S 文档 | ✅ |
-| [20-sprint-t-public-file.md](./backend/20-sprint-t-public-file.md) | T 公共文件 | ○ |
+| [20-sprint-t-public-file.md](./backend/20-sprint-t-public-file.md) | T 公共文件 | ✅（[指南](./backend/20-sprint-t-code-guide.md)） |
 | [21-sprint-u-oa-message.md](./backend/21-sprint-u-oa-message.md) | U 消息/企微/OAuth2 | ○ |
 | [22-sprint-v-websocket.md](./backend/22-sprint-v-websocket.md) | V WebSocket | ○ |
 | [23-sprint-w-async-mq.md](./backend/23-sprint-w-async-mq.md) | W 异步投递 | ○ 可选 |
@@ -65,7 +65,7 @@ plan/
 | [11-sprint-system-task-gap.md](./frontend/11-sprint-system-task-gap.md) | Q | ✅ |
 | [12-sprint-materials.md](./frontend/12-sprint-materials.md) | R | ✅ |
 | [13-sprint-document.md](./frontend/13-sprint-document.md) | S | ✅ |
-| [14-sprint-public-file.md](./frontend/14-sprint-public-file.md) | T | ○ |
+| [14-sprint-public-file.md](./frontend/14-sprint-public-file.md) | T | ✅ |
 | [15-sprint-monitor.md](./frontend/15-sprint-monitor.md) | N | ✅ |
 | [16-sprint-generator.md](./frontend/16-sprint-generator.md) | O | ✅ |
 | [17-sprint-message.md](./frontend/17-sprint-message.md) | U | ○ |

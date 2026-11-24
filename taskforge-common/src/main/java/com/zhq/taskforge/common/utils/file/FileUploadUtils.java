@@ -43,6 +43,10 @@ public final class FileUploadUtils {
         return upload(TaskForgeConfig.getTemplatePath(), file);
     }
 
+    public static String uploadPublicFile(MultipartFile file) throws IOException {
+        return upload(TaskForgeConfig.getPublicPath(), file);
+    }
+
     public static String upload(String baseDir, MultipartFile file) throws IOException {
         if (file == null || file.isEmpty() || file.getOriginalFilename() == null
                 || file.getOriginalFilename().isBlank()) {

@@ -23,6 +23,7 @@ export const COMPONENT_ALIAS = {
   'pmhub-materials/materials': 'materials/list/index',
   'document/type/index': 'document/type/index',
   'document/data/index': 'document/data/index',
+  'public/file/index': 'public/file/index',
 }
 
 /** 同一 list 页按菜单 component 定默认 Tab */

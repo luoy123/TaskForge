@@ -276,4 +276,15 @@ public class PermissionConstants {
     public static final String DOCUMENT_DATA_EDIT = "document:data:edit";
     public static final String DOCUMENT_DATA_REMOVE = "document:data:remove";
 
+    /** 公共网盘 / 分享（Sprint T） */
+    public static final String PUBLIC_FILE_LIST = "public:file:list";
+    public static final String PUBLIC_FILE_UPLOAD = "public:file:upload";
+    public static final String PUBLIC_FILE_MKDIR = "public:file:mkdir";
+    public static final String PUBLIC_FILE_RENAME = "public:file:rename";
+    public static final String PUBLIC_FILE_REMOVE = "public:file:remove";
+    public static final String PUBLIC_FILE_DOWNLOAD = "public:file:download";
+    public static final String PUBLIC_LINK_LIST = "public:link:list";
+    public static final String PUBLIC_LINK_CREATE = "public:link:create";
+    public static final String PUBLIC_LINK_DISABLE = "public:link:disable";
+
 }
