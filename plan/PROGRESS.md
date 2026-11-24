@@ -6,11 +6,22 @@
 
 ## 正在做
 
-- **下一刀**：后端 Sprint S 文档 / 前端 [13](./frontend/13-sprint-document.md)（或你指定其它 Sprint）。
-- **当前步骤**：R + F12 已验收并准备提交。
-- **写到哪**：物料前后端联调冒烟通过。
+- **下一刀**：后端 Sprint T 公共文件 / 前端 [14](./frontend/14-sprint-public-file.md)（或你指定其它 Sprint）。
+- **当前步骤**：S + F13 已验收并提交中。
+- **写到哪**：文档类型搜索保祖先路径；列表批量补项目/附件名。
 
 ## 已完成
+
+- **前端 Sprint 13 文档**（2026-11-24 联调通过，对齐后端 S）：
+  - `api/document/{type,data}.js`；`views/document/{type,data}/index.vue`。
+  - 常量路由 `/document/type`、`/document/data`；菜单 component 已入库。
+  - 详情可下载关联项目附件（`/project/file/download`）。
+
+- **Sprint S 文档类型与文档数据**（2026-11-24 验收）：
+  - `taskforge-project`：`DocumentType`/`DocumentData` + Service/Controller（`/document/type`、`/document/data`）。
+  - 类型树（pid）；删类型拒子节点/仍有文档；文档必填标题·类型·项目；可选 `fileId` 须同项目。
+  - DDL：`sql/sprint-s-document.sql`（补 project_id/content/file_id/deleted）+ `sql/sprint-s-document-menu.sql`。
+  - 冒烟：树增删约束、按项目过滤、附件校验、软删后列表不可见。
 
 - **前端 Sprint 12 物料**（2026-11-24 联调通过，对齐后端 R）：
   - `api/materials/materials.js` + `views/materials/list/index.vue`（CRUD / 导入导出 / 配置流程 / 报废）。

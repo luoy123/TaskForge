@@ -266,4 +266,14 @@ public class PermissionConstants {
     public static final String MATERIALS_APPROVAL_SET = "materials:approvalSet:edit";
     public static final String MATERIALS_SCRAP_START = "materials:scrap:start";
 
+    /** 文档类型 / 文档记录（Sprint S） */
+    public static final String DOCUMENT_TYPE_LIST = "document:type:list";
+    public static final String DOCUMENT_TYPE_ADD = "document:type:add";
+    public static final String DOCUMENT_TYPE_EDIT = "document:type:edit";
+    public static final String DOCUMENT_TYPE_REMOVE = "document:type:remove";
+    public static final String DOCUMENT_DATA_LIST = "document:data:list";
+    public static final String DOCUMENT_DATA_ADD = "document:data:add";
+    public static final String DOCUMENT_DATA_EDIT = "document:data:edit";
+    public static final String DOCUMENT_DATA_REMOVE = "document:data:remove";
+
 }

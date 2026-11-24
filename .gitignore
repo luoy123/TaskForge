@@ -53,8 +53,8 @@ scratch/
 ### log ###
 logs/
 
-### local upload / runtime data ###
-data/
+### local upload / runtime data（仅仓库根目录，勿误伤 src/**/data） ###
+/data/
 
 ### Node / frontend (taskforge-ui) ###
 node_modules/

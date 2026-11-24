@@ -21,6 +21,8 @@ export const COMPONENT_ALIAS = {
   'pmhub-project/task-type': 'project/task-type/index',
   'materials/list/index': 'materials/list/index',
   'pmhub-materials/materials': 'materials/list/index',
+  'document/type/index': 'document/type/index',
+  'document/data/index': 'document/data/index',
 }
 
 /** 同一 list 页按菜单 component 定默认 Tab */
