@@ -36,6 +36,12 @@ export const constantRoutes = [
         component: () => import('@/views/project/task-type/index.vue'),
         meta: { title: '任务类型' },
       },
+      {
+        path: 'materials/list',
+        name: 'MaterialsList',
+        component: () => import('@/views/materials/list/index.vue'),
+        meta: { title: '物料管理' },
+      },
       // 不能加 name：beforeEach 里 next({ ...to }) 会带着 name 停在 404，动态路由加完也匹配不到
       {
         path: ':pathMatch(.*)*',

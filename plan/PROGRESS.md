@@ -6,11 +6,23 @@
 
 ## 正在做
 
-- **后端 / 前端**：下一刀可开 [Sprint R 物料](./backend/18-sprint-r-materials.md) 或前端 [12](./frontend/12-sprint-materials.md)；或补测前端 08 审批联调。
-- **当前步骤**：F11 / Q 已验收，可提交后切下一 Sprint。
-- **写到哪**：—
+- **下一刀**：后端 Sprint S 文档 / 前端 [13](./frontend/13-sprint-document.md)（或你指定其它 Sprint）。
+- **当前步骤**：R + F12 已验收并准备提交。
+- **写到哪**：物料前后端联调冒烟通过。
 
 ## 已完成
+
+- **前端 Sprint 12 物料**（2026-11-24 联调通过，对齐后端 R）：
+  - `api/materials/materials.js` + `views/materials/list/index.vue`（CRUD / 导入导出 / 配置流程 / 报废）。
+  - 常量路由 `/materials/list`；`COMPONENT_ALIAS` 兼容 `pmhub-materials/materials`。
+  - 权限字补齐：`sql/sprint-r-materials-menu-perms.sql`（remove / import / approvalSet / scrap）。
+
+- **Sprint R 物料与报废审批**（2026-11-24 验收）：
+  - 新模块 `taskforge-materials`：主数据 CRUD + EasyExcel 导入导出。
+  - workflow：审批配置 `materials_scrap`、报废发起、`WfBizStatusSync` 扣/不扣库存；备注流水即 R5。
+  - 建表：`sql/sprint-r-materials-scrapped-process.sql` 已执行。
+  - 冒烟：未配置拒绝；配置 `task_approve` 后发起 → 待办 → 通过库存 100→90；驳回库存不变；审批中改库存拒绝。
+  - 指南：[18-sprint-r-code-guide.md](./backend/18-sprint-r-code-guide.md)。
 
 - **前端 Sprint 11 系统与任务边角**（2026-11-24 联调通过，对齐后端 Q）：
   - F11-1：用户导出/导入；角色页「分配用户」已分配/未分配 + 增量绑定。

@@ -10,7 +10,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
         "com.zhq.taskforge.project.mapper",
         "com.zhq.taskforge.workflow.mapper",
         "com.zhq.taskforge.quartz.mapper",
-        "com.zhq.taskforge.generator.mapper"
+        "com.zhq.taskforge.generator.mapper",
+        "com.zhq.taskforge.materials.mapper"
 })
 public class TaskForgeApplication {
 

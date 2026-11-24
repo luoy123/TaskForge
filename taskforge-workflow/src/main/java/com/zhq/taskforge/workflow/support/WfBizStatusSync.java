@@ -9,15 +9,17 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zhq.taskforge.common.enums.ProjectStatusEnum;
 import com.zhq.taskforge.common.enums.ProjectTaskStatusEnum;
 import com.zhq.taskforge.common.utils.SecurityUtils;
+import com.zhq.taskforge.workflow.domain.WfMaterialsScrappedProcess;
 import com.zhq.taskforge.workflow.domain.WfTaskProcess;
+import com.zhq.taskforge.workflow.mapper.WfMaterialsScrappedProcessMapper;
 import com.zhq.taskforge.workflow.mapper.WfTaskProcessMapper;
+import com.zhq.taskforge.workflow.service.impl.MaterialsScrapServiceImpl;
 import com.zhq.taskforge.workflow.service.impl.WfProcessServiceImpl;
 
 /**
- * 流程结果回写业务（pmhub_project_task_process + 任务 / 项目 status）。
+ * 流程结果回写业务：任务/项目审批 + 物料报废。
  * <p>
  * 通过：流程走到结束事件时调用；驳回 / 取消：实例被删除时调用。
- * 找不到关联记录（比如直接用 /workflow/process/start 发起的流程）就什么都不做。
  */
 @Component
 public class WfBizStatusSync {
@@ -28,8 +30,14 @@ public class WfBizStatusSync {
     @Autowired
     private WfTaskProcessMapper wfTaskProcessMapper;
 
+    @Autowired
+    private WfMaterialsScrappedProcessMapper scrapMapper;
+
     public void onApproved(String processInstanceId) {
-        WfTaskProcess process = finish(processInstanceId, APPROVED_PASS);
+        if (finishScrap(processInstanceId, true)) {
+            return;
+        }
+        WfTaskProcess process = finishTaskProcess(processInstanceId, APPROVED_PASS);
         if (process == null) {
             return;
         }
@@ -41,13 +49,50 @@ public class WfBizStatusSync {
     }
 
     public void onRejected(String processInstanceId) {
-        WfTaskProcess process = finish(processInstanceId, APPROVED_REJECT);
+        if (finishScrap(processInstanceId, false)) {
+            return;
+        }
+        WfTaskProcess process = finishTaskProcess(processInstanceId, APPROVED_REJECT);
         if (process != null && WfProcessServiceImpl.TYPE_TASK.equals(process.getType())) {
             wfTaskProcessMapper.updateTaskStatus(process.getExtraId(), ProjectTaskStatusEnum.NO_STARTED.getStatus());
         }
     }
 
-    private WfTaskProcess finish(String processInstanceId, String approved) {
+    /**
+     * @return true 表示本实例是物料报废，已处理完
+     */
+    private boolean finishScrap(String processInstanceId, boolean pass) {
+        WfMaterialsScrappedProcess scrap = scrapMapper.selectOne(new LambdaQueryWrapper<WfMaterialsScrappedProcess>()
+                .eq(WfMaterialsScrappedProcess::getInstanceId, processInstanceId)
+                .last("limit 1"));
+        if (scrap == null) {
+            return false;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        String user = String.valueOf(SecurityUtils.getUserId());
+        if (pass) {
+            int rows = scrapMapper.decreaseStock(scrap.getMaterialId(), scrap.getScrapQty(),
+                    SecurityUtils.getUsername());
+            if (rows == 0) {
+                // 不抛异常：PROCESS_COMPLETED 监听 isFailOnException=true，抛出会回滚，异常态落不了库
+                scrap.setApproved(MaterialsScrapServiceImpl.APPROVED_ERROR);
+                scrap.setRemark(appendRemark(scrap.getRemark(), now + " 通过失败：库存不足，未扣减，已标记异常"));
+            } else {
+                scrap.setApproved(MaterialsScrapServiceImpl.APPROVED_PASS);
+                scrap.setRemark(appendRemark(scrap.getRemark(), now + " 审批通过，扣减库存 " + scrap.getScrapQty()));
+            }
+        } else {
+            scrap.setApproved(MaterialsScrapServiceImpl.APPROVED_REJECT);
+            scrap.setRemark(appendRemark(scrap.getRemark(), now + " 审批驳回，库存不变"));
+        }
+        scrap.setInstanceId(null);
+        scrap.setUpdatedBy(user);
+        scrap.setUpdatedTime(now);
+        scrapMapper.updateById(scrap);
+        return true;
+    }
+
+    private WfTaskProcess finishTaskProcess(String processInstanceId, String approved) {
         WfTaskProcess process = wfTaskProcessMapper.selectOne(new LambdaQueryWrapper<WfTaskProcess>()
                 .eq(WfTaskProcess::getInstanceId, processInstanceId)
                 .last("limit 1"));
@@ -60,5 +105,12 @@ public class WfBizStatusSync {
         process.setUpdatedTime(LocalDateTime.now());
         wfTaskProcessMapper.updateById(process);
         return process;
+    }
+
+    private static String appendRemark(String old, String line) {
+        if (old == null || old.isBlank()) {
+            return line;
+        }
+        return old + "\n" + line;
     }
 }

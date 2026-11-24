@@ -26,6 +26,7 @@
         <module>taskforge-workflow</module>
         <module>taskforge-quartz</module>
         <module>taskforge-generator</module>
+        <module>taskforge-materials</module>
         <module>taskforge-admin</module>
     </modules>
 
@@ -97,6 +98,11 @@
             <dependency>
                 <groupId>com.zhq</groupId>
                 <artifactId>taskforge-generator</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.zhq</groupId>
+                <artifactId>taskforge-materials</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

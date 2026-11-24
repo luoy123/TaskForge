@@ -256,4 +256,14 @@ public class PermissionConstants {
      public static final String WF_PROCESS_APPROVAL = "workflow:process:approval";
      public static final String WF_PROCESS_COPY_LIST = "workflow:process:copyList";
 
+    /** 物料（Sprint R；菜单可后补，admin *:*:* 可测） */
+    public static final String MATERIALS_LIST = "materials:materials:list";
+    public static final String MATERIALS_ADD = "materials:materials:add";
+    public static final String MATERIALS_EDIT = "materials:materials:edit";
+    public static final String MATERIALS_REMOVE = "materials:materials:remove";
+    public static final String MATERIALS_EXPORT = "materials:materials:export";
+    public static final String MATERIALS_IMPORT = "materials:materials:import";
+    public static final String MATERIALS_APPROVAL_SET = "materials:approvalSet:edit";
+    public static final String MATERIALS_SCRAP_START = "materials:scrap:start";
+
 }

@@ -19,6 +19,8 @@ export const COMPONENT_ALIAS = {
   'workflow/work/index': 'workflow/work/index',
   'project/task-type/index': 'project/task-type/index',
   'pmhub-project/task-type': 'project/task-type/index',
+  'materials/list/index': 'materials/list/index',
+  'pmhub-materials/materials': 'materials/list/index',
 }
 
 /** 同一 list 页按菜单 component 定默认 Tab */
