@@ -2,11 +2,20 @@
   <el-drawer
     :model-value="modelValue"
     :title="title"
-    size="520px"
+    size="560px"
     destroy-on-close
     @close="emit('update:modelValue', false)"
   >
     <div class="toolbar">
+      <el-select
+        v-if="fileType === 'task'"
+        v-model="uploadType"
+        style="width: 120px"
+        size="default"
+      >
+        <el-option label="任务附件" value="task" />
+        <el-option label="模板" value="template" />
+      </el-select>
       <el-upload
         v-hasPermi="'project:file:upload'"
         :show-file-list="false"
@@ -15,10 +24,22 @@
       >
         <el-button type="primary" :disabled="!bizId">上传附件</el-button>
       </el-upload>
+      <el-button
+        v-hasPermi="'project:file:queryFileList'"
+        :disabled="!selectedIds.length"
+        @click="handleZip"
+      >打包下载</el-button>
       <el-button @click="getList" :disabled="!bizId">刷新</el-button>
     </div>
 
-    <el-table v-loading="loading" :data="tableData" border size="small">
+    <el-table
+      v-loading="loading"
+      :data="tableData"
+      border
+      size="small"
+      @selection-change="onSelectionChange"
+    >
+      <el-table-column type="selection" width="40" />
       <el-table-column prop="fileName" label="文件名" min-width="140" show-overflow-tooltip />
       <el-table-column prop="extension" label="类型" width="70" />
       <el-table-column prop="nickName" label="上传人" width="90" />
@@ -60,7 +81,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { deleteFile, downloadFile, listFile, renameFile, uploadFile } from '@/api/project/file'
+import { deleteFile, downloadFile, listFile, renameFile, uploadFile, zipFiles } from '@/api/project/file'
 import { saveBlobResponse } from '@/utils/download'
 
 const props = defineProps({
@@ -79,8 +100,10 @@ const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
 const query = reactive({ pageNum: 1, pageSize: 10 })
+const selectedIds = ref([])
+/** 任务侧可改成 template（后端 id 必须是任务 id） */
+const uploadType = ref('task')
 
-/** 【学员填写 F04-5】listFile({ id: bizId, type: fileType, pageNum, pageSize }) */
 async function getList() {
   if (!props.bizId) {
     tableData.value = []
@@ -102,17 +125,16 @@ async function getList() {
   }
 }
 
-/**
- * 【学员填写 F04-5】multipart：
- * form.append('file', option.file)
- * form.append('id', bizId)
- * form.append('type', fileType)
- */
+function onSelectionChange(rows) {
+  selectedIds.value = (rows || []).map((r) => r.fileId)
+}
+
 async function handleUpload(option) {
   const form = new FormData()
   form.append('file', option.file)
   form.append('id', props.bizId)
-  form.append('type', props.fileType)
+  const type = props.fileType === 'task' ? uploadType.value : props.fileType
+  form.append('type', type)
   try {
     await uploadFile(form)
     ElMessage.success('上传成功')
@@ -129,6 +151,20 @@ async function handleDownload(row) {
     await saveBlobResponse(response, row.fileName || 'download')
   } catch (e) {
     ElMessage.error(e.message || '下载失败')
+  }
+}
+
+async function handleZip() {
+  if (!selectedIds.value.length) {
+    ElMessage.warning('请先勾选要打包的文件')
+    return
+  }
+  try {
+    const response = await zipFiles(selectedIds.value)
+    await saveBlobResponse(response, '附件打包.zip')
+    ElMessage.success('打包下载成功')
+  } catch (e) {
+    ElMessage.error(e.message || '打包失败')
   }
 }
 
@@ -155,6 +191,8 @@ watch(
   ([open]) => {
     if (open) {
       query.pageNum = 1
+      selectedIds.value = []
+      uploadType.value = props.fileType === 'task' ? 'task' : 'project'
       getList()
     }
   },
@@ -164,8 +202,10 @@ watch(
 <style scoped>
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
+  align-items: center;
 }
 .pager {
   margin-top: 12px;

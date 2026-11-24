@@ -63,5 +63,9 @@ public interface IProjectTaskService {
     /** 查询通知列表 */
     List<ProjectTaskNotify> queryNotifyList(String taskId);
 
+    /**
+     * 认领待认领任务（status=4 → 0），当前用户成为执行人。
+     */
+    void claim(String taskId);
 
 }

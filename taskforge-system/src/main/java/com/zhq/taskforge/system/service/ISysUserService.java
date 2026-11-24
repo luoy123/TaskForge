@@ -5,6 +5,7 @@ import java.util.List;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zhq.taskforge.common.core.domain.entity.SysUser;
+import com.zhq.taskforge.system.domain.vo.UserExcelVO;
 
 public interface ISysUserService extends IService<SysUser> {
 
@@ -14,6 +15,9 @@ public interface ISysUserService extends IService<SysUser> {
     public Page<SysUser> selectUserPage(Long PageNum, Long PageSizes, SysUser sysUser);
 
     public SysUser selectUserById(Long userId);
+
+    /** 导出用：与列表相同条件，不分页 */
+    List<SysUser> selectUserList(SysUser query);
 
     // 校验
     public boolean checkUserNameUnique(SysUser user);
@@ -44,4 +48,20 @@ public interface ISysUserService extends IService<SysUser> {
      */
     public String updateUserPassword(Long userId, String oldPassword, String newPassword);
 
+    /**
+     * 导入用户：不存在则插入（初始密码 sys.user.initPassword）；已存在则只更新昵称和手机。
+     */
+    String importUser(List<UserExcelVO> rows, String operName);
+
+    List<SysUser> selectAllocatedList(Long roleId, String userName);
+
+    List<SysUser> selectUnallocatedList(Long roleId, String userName);
+
+    /** 给角色增量绑定用户；已有关系跳过 */
+    void insertAuthUsers(Long roleId, List<Long> userIds);
+
+    void updateUserAvatar(Long userId, String avatar);
+
+    /** 自助注册（默认角色 REGISTER_DEFAULT_ROLE_ID） */
+    void registerUser(SysUser user);
 }

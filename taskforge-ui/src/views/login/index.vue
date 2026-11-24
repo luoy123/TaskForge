@@ -33,8 +33,29 @@
         <el-button type="primary" :loading="loading" style="width: 100%" @click="onSubmit">
           登录
         </el-button>
+        <div class="reg-row">
+          <el-button link type="primary" @click="openRegister">注册账号</el-button>
+        </div>
       </el-form>
     </el-card>
+
+    <el-dialog v-model="regVisible" title="注册" width="400px" destroy-on-close>
+      <el-form ref="regFormRef" :model="regForm" :rules="regRules" label-width="80px">
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="regForm.username" />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="regForm.password" type="password" show-password />
+        </el-form-item>
+        <el-form-item label="确认密码" prop="confirmPassword">
+          <el-input v-model="regForm.confirmPassword" type="password" show-password />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="regVisible = false">取消</el-button>
+        <el-button type="primary" :loading="regLoading" @click="onRegister">注册</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -42,7 +63,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { getCaptchaImage } from '@/api/auth'
+import { getCaptchaImage, register } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
 
 const title = import.meta.env.VITE_APP_TITLE
@@ -80,6 +101,59 @@ const rules = computed(() => {
   return base
 })
 
+const regVisible = ref(false)
+const regLoading = ref(false)
+const regFormRef = ref()
+const regForm = reactive({
+  username: '',
+  password: '',
+  confirmPassword: '',
+})
+
+const regRules = {
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 5, max: 20, message: '密码长度 5～20', trigger: 'blur' },
+  ],
+  confirmPassword: [
+    { required: true, message: '请确认密码', trigger: 'blur' },
+    {
+      validator: (_r, v, cb) => {
+        if (v !== regForm.password) cb(new Error('两次密码不一致'))
+        else cb()
+      },
+      trigger: 'blur',
+    },
+  ],
+}
+
+function openRegister() {
+  regForm.username = ''
+  regForm.password = ''
+  regForm.confirmPassword = ''
+  regVisible.value = true
+}
+
+async function onRegister() {
+  await regFormRef.value?.validate()
+  regLoading.value = true
+  try {
+    await register({
+      username: regForm.username,
+      password: regForm.password,
+    })
+    ElMessage.success('注册成功，请登录')
+    regVisible.value = false
+    form.username = regForm.username
+    form.password = ''
+  } catch {
+    // 拦截器已提示「未开放注册」等
+  } finally {
+    regLoading.value = false
+  }
+}
+
 async function loadCaptcha() {
   try {
     const { data: res } = await getCaptchaImage()
@@ -112,7 +186,6 @@ async function onSubmit() {
     const redirect = route.query.redirect || '/'
     await router.replace(redirect)
   } catch {
-    // 错误已在 request 拦截器提示；失败后刷新验证码
     if (captchaEnabled.value) {
       await loadCaptcha()
     }
@@ -149,6 +222,11 @@ onMounted(() => {
     color: #64748b;
     font-size: 13px;
   }
+}
+
+.reg-row {
+  margin-top: 12px;
+  text-align: center;
 }
 
 .captcha-row {

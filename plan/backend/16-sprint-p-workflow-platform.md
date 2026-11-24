@@ -1,11 +1,12 @@
 # Sprint P：流程平台（分类 / 模型 / 部署 / 表单 / 办理动作）
 
-> **状态**：排队  
+> **状态**：✅ 已验收（2026-11-24） 
 > **估算**：8～12 人日  
 > **目标**：把 pmhub-workflow 从「内置一条 BPMN + 通过/驳回」补成可配置流程平台。  
 > **前置**：Sprint H 主路径；建议 L（状态回写）先做完。  
 > **对照**：`WfCategoryController` / `WfModelController` / `WfDeployController` / `WfFormController` / `WfInstanceController` / `WfTaskController`。  
-> **不做**：企微卡片、物料报废专用监听（放 R）、可视化设计器前端像素（本 Sprint 只出 API + bpmn XML）。
+> **不做**：企微卡片、物料报废专用监听（放 R）、可视化设计器前端像素（本 Sprint 只出 API + bpmn XML）。  
+> **完整代码**：[16-sprint-p-code-guide.md](./16-sprint-p-code-guide.md)（P0–P7 逐步代码 + 验证 + 思考题）。
 
 ## 文件对照
 

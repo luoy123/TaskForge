@@ -1,24 +1,25 @@
 # Sprint Q：系统边角 + 任务协作缺口
 
-> **状态**：排队  
+> **状态**：✅ 代码已落地（2026-11-24；待接口冒烟勾验收） 
 > **估算**：4～6 人日  
 > **目标**：补齐 pmhub 系统管理与项目任务里「有接口、TaskForge 还没有」的边角，不新开大模块。  
 > **前置**：A–G、I。  
-> **不做**：代码生成（O）、服务监控（N）、企微指派提醒（U）。
+> **不做**：代码生成（O）、服务监控（N）、企微指派提醒（U）。  
+> **完整代码**：[17-sprint-q-code-guide.md](./17-sprint-q-code-guide.md)（Q1–Q9 逐步代码 + 注释 + 验证）。
 
 ## 文件对照
 
-| 看 pmhub | TaskForge |
-|----------|-----------|
-| `pmhub-admin/.../system/SysUserController.java`（import/export、authRole） | **改** `taskforge-admin/.../controller/system/SysUserController.java`；导入导出逻辑 **改** `taskforge-system/.../service/impl/SysUserServiceImpl.java` |
-| `pmhub-admin/.../system/SysRegisterController.java`、`pmhub-framework/.../web/service/SysRegisterService.java` | **新建** `taskforge-admin/.../controller/system/SysRegisterController.java`、`taskforge-framework/.../web/service/SysRegisterService.java` |
-| `pmhub-admin/.../system/SysProfileController.java`（头像） | **改** 已有 `SysProfileController.java` |
-| `pmhub-admin/.../common/CommonController.java` | 下载若和文件模块重复就只 **改** `ProjectFileController`；缺通用下载再 **新建** `taskforge-admin/.../controller/common/CommonController.java` |
-| `pmhub-project/.../service/file/UploadTemplateFileExecutor.java` | **新建** `taskforge-project/.../service/file/UploadTemplateFileExecutor.java`，并 **改** `UploadFileFactory.java`、`UploadTypeEnum.java` 注册 template |
-| `pmhub-admin/.../project/ProjectLogController.java`、`ProjectLogServiceImpl.java` | **新建** `ProjectLogController.java`；`ProjectLog` / `ProjectLogMapper` **已有** |
-| 任务类型：库表 `pmhub_task_type`。类名在本地 pmhub-project 搜 `TaskType` | **新建** `taskforge-project/.../domain/TaskType.java`、Mapper、Service、`taskforge-admin/.../controller/project/TaskTypeController.java` |
-| 认领：看 `ProjectTaskServiceImpl` 里待认领状态流转 | **改** `ProjectTaskServiceImpl.java`、`ProjectTaskController.java`，加 `claim` |
-| zip：看 `ProjectFileController` / `ProjectFileServiceImpl` 的批量下载 | **改** 已有 `ProjectFileController.java`、`ProjectFileServiceImpl.java` |
+| 看 pmhub                                                                                                       | TaskForge                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pmhub-admin/.../system/SysUserController.java`（import/export、authRole）                                       | **改** `taskforge-admin/.../controller/system/SysUserController.java`；导入导出逻辑 **改** `taskforge-system/.../service/impl/SysUserServiceImpl.java`  |
+| `pmhub-admin/.../system/SysRegisterController.java`、`pmhub-framework/.../web/service/SysRegisterService.java` | **新建** `taskforge-admin/.../controller/system/SysRegisterController.java`、`taskforge-framework/.../web/service/SysRegisterService.java`        |
+| `pmhub-admin/.../system/SysProfileController.java`（头像）                                                        | **改** 已有 `SysProfileController.java`                                                                                                           |
+| `pmhub-admin/.../common/CommonController.java`                                                                | 下载若和文件模块重复就只 **改** `ProjectFileController`；缺通用下载再 **新建** `taskforge-admin/.../controller/common/CommonController.java`                         |
+| `pmhub-project/.../service/file/UploadTemplateFileExecutor.java`                                              | **新建** `taskforge-project/.../service/file/UploadTemplateFileExecutor.java`，并 **改** `UploadFileFactory.java`、`UploadTypeEnum.java` 注册 template |
+| `pmhub-admin/.../project/ProjectLogController.java`、`ProjectLogServiceImpl.java`                              | **新建** `ProjectLogController.java`；`ProjectLog` / `ProjectLogMapper` **已有**                                                                    |
+| 任务类型：库表 `pmhub_task_type`。类名在本地 pmhub-project 搜 `TaskType`                                                    | **新建** `taskforge-project/.../domain/TaskType.java`、Mapper、Service、`taskforge-admin/.../controller/project/TaskTypeController.java`            |
+| 认领：看 `ProjectTaskServiceImpl` 里待认领状态流转                                                                        | **改** `ProjectTaskServiceImpl.java`、`ProjectTaskController.java`，加 `claim`                                                                     |
+| zip：看 `ProjectFileController` / `ProjectFileServiceImpl` 的批量下载                                                | **改** 已有 `ProjectFileController.java`、`ProjectFileServiceImpl.java`                                                                            |
 
 ---
 

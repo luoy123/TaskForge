@@ -1,5 +1,7 @@
 package com.zhq.taskforge.project.service;
 
+import java.util.List;
+
 import org.springframework.web.multipart.MultipartFile;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -28,4 +30,9 @@ public interface IProjectFileService {
 
     /** 单文件下载（G3） */
     void download(String fileId, HttpServletResponse response) throws Exception;
+
+    /**
+     * 批量打包下载。须同一项目；磁盘缺失跳过；一个都没有则抛异常。
+     */
+    void zipDownload(List<String> fileIds, HttpServletResponse response) throws Exception;
 }

@@ -35,8 +35,8 @@ plan/
 | [13-sprint-m-project-deepen.md](./backend/13-sprint-m-project-deepen.md) | M 项目域加深 | ✅ |
 | [14-sprint-n-monitor-server.md](./backend/14-sprint-n-monitor-server.md) | N 服务/缓存监控 | ✅（403 待收尾） |
 | [15-sprint-o-generator.md](./backend/15-sprint-o-generator.md) | O 代码生成 | ✅ |
-| [16-sprint-p-workflow-platform.md](./backend/16-sprint-p-workflow-platform.md) | P 流程平台 | ○ |
-| [17-sprint-q-system-task-gap.md](./backend/17-sprint-q-system-task-gap.md) | Q 系统/任务边角 | ○ |
+| [16-sprint-p-workflow-platform.md](./backend/16-sprint-p-workflow-platform.md) | P 流程平台 | ✅ |
+| [17-sprint-q-system-task-gap.md](./backend/17-sprint-q-system-task-gap.md) | Q 系统/任务边角 | ✅ 代码（冒烟可补） |
 | [18-sprint-r-materials.md](./backend/18-sprint-r-materials.md) | R 物料 | ○ |
 | [19-sprint-s-document.md](./backend/19-sprint-s-document.md) | S 文档 | ○ |
 | [20-sprint-t-public-file.md](./backend/20-sprint-t-public-file.md) | T 公共文件 | ○ |
@@ -61,8 +61,8 @@ plan/
 | [07-sprint-system-pages.md](./frontend/07-sprint-system-pages.md) | B/C 缺页 | ✅（含 F07-7 角色菜单树） |
 | [08-sprint-workflow-polish.md](./frontend/08-sprint-workflow-polish.md) | L | ▶ 待联调 |
 | [09-sprint-project-deepen.md](./frontend/09-sprint-project-deepen.md) | M | ✅ |
-| [10-sprint-workflow-platform.md](./frontend/10-sprint-workflow-platform.md) | P | ○ |
-| [11-sprint-system-task-gap.md](./frontend/11-sprint-system-task-gap.md) | Q | ○ |
+| [10-sprint-workflow-platform.md](./frontend/10-sprint-workflow-platform.md) | P | ✅ |
+| [11-sprint-system-task-gap.md](./frontend/11-sprint-system-task-gap.md) | Q | ✅ |
 | [12-sprint-materials.md](./frontend/12-sprint-materials.md) | R | ○ |
 | [13-sprint-document.md](./frontend/13-sprint-document.md) | S | ○ |
 | [14-sprint-public-file.md](./frontend/14-sprint-public-file.md) | T | ○ |
@@ -78,7 +78,7 @@ plan/
 |------|------|
 | 前端少点「建设中」 | [07](./frontend/07-sprint-system-pages.md) 已完成；角色菜单树见 F07-7 |
 | 审批联调 / 前端状态展示 | [08](./frontend/08-sprint-workflow-polish.md) + 后端 [L](./backend/12-sprint-l-workflow-polish.md) |
-| 后端按总排期继续 | [P 流程平台](./backend/16-sprint-p-workflow-platform.md)；N、O 与前端 15、16 均已完成 |
+| 后端按总排期继续 | [Q 系统/任务边角](./backend/17-sprint-q-system-task-gap.md)；P、N、O 与前端 15、16 均已完成 |
 | 定时任务冒烟 | 已有 `views/monitor/job` |
 
 ## 约定

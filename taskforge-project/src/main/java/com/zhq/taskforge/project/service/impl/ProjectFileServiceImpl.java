@@ -4,7 +4,14 @@ import java.io.File;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -125,5 +132,57 @@ public class ProjectFileServiceImpl implements IProjectFileService {
                 "attachment; filename=" + URLEncoder.encode(projectFile.getFileName(), StandardCharsets.UTF_8));
         // 5. 用 Files.copy(path, response.getOutputStream()) 或 IO 流拷贝
         Files.copy(file.toPath(), response.getOutputStream());
+    }
+
+    @Override
+    public void zipDownload(List<String> fileIds, HttpServletResponse response) throws Exception {
+        if (fileIds == null || fileIds.isEmpty()) {
+            throw new ServiceException("请选择文件");
+        }
+        List<ProjectFile> files = projectFileMapper.selectBatchIds(fileIds);
+        if (files.isEmpty()) {
+            throw new ServiceException("文件不存在");
+        }
+        String projectId = files.get(0).getProjectId();
+        for (ProjectFile f : files) {
+            if (f.getDeleted() != null && f.getDeleted() == 1) {
+                continue;
+            }
+            if (projectId == null || !projectId.equals(f.getProjectId())) {
+                throw new ServiceException("只能打包同一项目下的文件");
+            }
+        }
+
+        List<ProjectFile> ok = new ArrayList<>();
+        for (ProjectFile f : files) {
+            if (f.getDeleted() != null && f.getDeleted() == 1) {
+                continue;
+            }
+            File disk = new File(f.getPathName());
+            if (!disk.exists()) {
+                continue;
+            }
+            ok.add(f);
+        }
+        if (ok.isEmpty()) {
+            throw new ServiceException("没有可下载的物理文件");
+        }
+
+        response.setContentType("application/zip");
+        String name = URLEncoder.encode("files.zip", StandardCharsets.UTF_8).replace("+", "%20");
+        response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + name);
+
+        try (ZipOutputStream zos = new ZipOutputStream(response.getOutputStream())) {
+            Set<String> usedNames = new HashSet<>();
+            for (ProjectFile f : ok) {
+                String entryName = f.getFileName() == null ? f.getId() : f.getFileName();
+                if (!usedNames.add(entryName)) {
+                    entryName = f.getId() + "_" + entryName;
+                }
+                zos.putNextEntry(new ZipEntry(entryName));
+                Files.copy(Path.of(f.getPathName()), zos);
+                zos.closeEntry();
+            }
+        }
     }
 }

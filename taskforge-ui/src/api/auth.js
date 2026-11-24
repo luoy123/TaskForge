@@ -19,3 +19,8 @@ export function getInfo() {
 export function getRouters() {
   return request.get('/getRouters')
 }
+
+/** POST /register  body: { username, password, code?, uuid? } */
+export function register(data) {
+  return request.post('/register', data)
+}

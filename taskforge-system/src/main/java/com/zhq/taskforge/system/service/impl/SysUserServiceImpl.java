@@ -17,15 +17,18 @@ import com.zhq.taskforge.common.exception.ServiceException;
 import com.zhq.taskforge.common.utils.SecurityUtils;
 import com.zhq.taskforge.common.utils.StringUtils;
 import com.zhq.taskforge.system.domain.SysUserRole;
+import com.zhq.taskforge.system.domain.vo.UserExcelVO;
 import com.zhq.taskforge.system.mapper.SysUserMapper;
 import com.zhq.taskforge.system.mapper.SysUserRoleMapper;
 import com.zhq.taskforge.system.service.ISysUserService;
-
 
 @Service
 public class SysUserServiceImpl
         extends ServiceImpl<SysUserMapper, SysUser>
         implements ISysUserService {
+
+    /** 自助注册默认角色（库中「普通角色」） */
+    public static final Long REGISTER_DEFAULT_ROLE_ID = 2L;
 
     private final SysConfigServiceImpl sysConfigServiceImpl;
 
@@ -272,6 +275,154 @@ public class SysUserServiceImpl
         update.setUpdateTime(LocalDateTime.now());
         sysUserMapper.updateById(update);
         return encrypted;
+    }
+
+    @Override
+    public List<SysUser> selectUserList(SysUser sysUser) {
+        LambdaQueryWrapper<SysUser> qw = new LambdaQueryWrapper<>();
+        if (sysUser != null) {
+            if (StringUtils.isNotEmpty(sysUser.getUserName())) {
+                qw.like(SysUser::getUserName, sysUser.getUserName());
+            }
+            if (sysUser.getStatus() != null) {
+                qw.eq(SysUser::getStatus, sysUser.getStatus());
+            }
+            if (sysUser.getDeptId() != null) {
+                qw.eq(SysUser::getDeptId, sysUser.getDeptId());
+            }
+        }
+        qw.orderByDesc(SysUser::getCreateTime);
+        List<SysUser> list = sysUserMapper.selectList(qw);
+        list.forEach(u -> u.setPassword(null));
+        return list;
+    }
+
+    /**
+     * 导入：用户名不存在则插入（密码 = sys.user.initPassword）；已存在则只更新昵称和手机。
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String importUser(List<UserExcelVO> rows, String operName) {
+        if (rows == null || rows.isEmpty()) {
+            throw new ServiceException("导入用户数据不能为空");
+        }
+        String initPwd = sysConfigServiceImpl.selectSysConfigByKey("sys.user.initPassword");
+        if (!StringUtils.isNotEmpty(initPwd)) {
+            throw new ServiceException("缺少参数 sys.user.initPassword，请先在参数设置里配置");
+        }
+
+        int success = 0;
+        int fail = 0;
+        StringBuilder msg = new StringBuilder();
+        for (UserExcelVO row : rows) {
+            try {
+                if (!StringUtils.isNotEmpty(row.getUserName())) {
+                    throw new ServiceException("用户名称不能为空");
+                }
+                SysUser exists = getUserByName(row.getUserName());
+                if (exists == null) {
+                    SysUser user = new SysUser();
+                    user.setUserName(row.getUserName());
+                    user.setNickName(StringUtils.isNotEmpty(row.getNickName()) ? row.getNickName() : row.getUserName());
+                    user.setPhonenumber(row.getPhonenumber());
+                    user.setEmail(row.getEmail());
+                    user.setSex(row.getSex());
+                    user.setStatus(StringUtils.isNotEmpty(row.getStatus()) ? Integer.valueOf(row.getStatus()) : 0);
+                    user.setPassword(initPwd);
+                    user.setCreateBy(operName);
+                    insertUser(user);
+                    success++;
+                    msg.append("<br/>").append(success).append("、账号 ").append(row.getUserName()).append(" 导入成功");
+                } else {
+                    SysUser patch = new SysUser();
+                    patch.setUserId(exists.getUserId());
+                    if (StringUtils.isNotEmpty(row.getNickName())) {
+                        patch.setNickName(row.getNickName());
+                    }
+                    if (StringUtils.isNotEmpty(row.getPhonenumber())) {
+                        patch.setPhonenumber(row.getPhonenumber());
+                    }
+                    patch.setUpdateBy(operName);
+                    patch.setUpdateTime(LocalDateTime.now());
+                    sysUserMapper.updateById(patch);
+                    success++;
+                    msg.append("<br/>").append(success).append("、账号 ").append(row.getUserName()).append(" 已更新昵称/手机");
+                }
+            } catch (Exception e) {
+                fail++;
+                msg.append("<br/>失败 ").append(fail).append("、账号 ")
+                        .append(row.getUserName()).append("：").append(e.getMessage());
+            }
+        }
+        if (fail > 0) {
+            throw new ServiceException("导入完成但有失败：成功 " + success + "，失败 " + fail + msg);
+        }
+        return "全部成功，共 " + success + " 条" + msg;
+    }
+
+    @Override
+    public List<SysUser> selectAllocatedList(Long roleId, String userName) {
+        if (roleId == null) {
+            throw new ServiceException("roleId 不能为空");
+        }
+        List<SysUser> list = sysUserMapper.selectAllocatedList(roleId, userName);
+        list.forEach(u -> u.setPassword(null));
+        return list;
+    }
+
+    @Override
+    public List<SysUser> selectUnallocatedList(Long roleId, String userName) {
+        if (roleId == null) {
+            throw new ServiceException("roleId 不能为空");
+        }
+        List<SysUser> list = sysUserMapper.selectUnallocatedList(roleId, userName);
+        list.forEach(u -> u.setPassword(null));
+        return list;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void insertAuthUsers(Long roleId, List<Long> userIds) {
+        if (roleId == null) {
+            throw new ServiceException("roleId 不能为空");
+        }
+        if (userIds == null || userIds.isEmpty()) {
+            throw new ServiceException("请选择用户");
+        }
+        for (Long userId : userIds) {
+            Long cnt = sysUserRoleMapper.selectCount(new LambdaQueryWrapper<SysUserRole>()
+                    .eq(SysUserRole::getRoleId, roleId)
+                    .eq(SysUserRole::getUserId, userId));
+            if (cnt != null && cnt > 0) {
+                continue;
+            }
+            SysUserRole ur = new SysUserRole();
+            ur.setRoleId(roleId);
+            ur.setUserId(userId);
+            sysUserRoleMapper.insert(ur);
+        }
+    }
+
+    @Override
+    public void updateUserAvatar(Long userId, String avatar) {
+        SysUser u = new SysUser();
+        u.setUserId(userId);
+        u.setAvatar(avatar);
+        u.setUpdateTime(LocalDateTime.now());
+        sysUserMapper.updateById(u);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void registerUser(SysUser user) {
+        user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
+        user.setCreateTime(LocalDateTime.now());
+        user.setStatus(0);
+        sysUserMapper.insert(user);
+        SysUserRole ur = new SysUserRole();
+        ur.setUserId(user.getUserId());
+        ur.setRoleId(REGISTER_DEFAULT_ROLE_ID);
+        sysUserRoleMapper.insert(ur);
     }
 
 }

@@ -19,3 +19,8 @@ export function deployBuiltin() {
 export function latestDefinition(processKey) {
   return request.get(`/workflow/process/definition/${processKey}`)
 }
+
+/** POST /workflow/process/start  body: { processKey, businessKey, variables? } */
+export function startProcess(data) {
+  return request.post('/workflow/process/start', data)
+}

@@ -1,23 +1,31 @@
 package com.zhq.taskforge.framework.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import java.io.File;
+
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import com.zhq.taskforge.framework.interceptor.RepeatSubmitInterceptor;
+import com.zhq.taskforge.common.config.TaskForgeConfig;
 
 /**
- * 注册防重提交拦截器（注入的是 SameUrlDataInterceptor 实现）。
+ * 把 /profile/** 映射到本地上传根目录，供头像等直链访问。
  */
 @Configuration
 public class ResourcesConfig implements WebMvcConfigurer {
 
-    @Autowired
-    private RepeatSubmitInterceptor repeatSubmitInterceptor;
-
     @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(repeatSubmitInterceptor).addPathPatterns("/**");
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String profile = TaskForgeConfig.getProfile();
+        if (profile == null || profile.isBlank()) {
+            return;
+        }
+        File dir = new File(profile);
+        String absolute = dir.isAbsolute() ? dir.getPath() : dir.getAbsolutePath();
+        String location = "file:" + absolute.replace("\\", "/");
+        if (!location.endsWith("/")) {
+            location = location + "/";
+        }
+        registry.addResourceHandler("/profile/**").addResourceLocations(location);
     }
 }

@@ -13,6 +13,12 @@ export const COMPONENT_ALIAS = {
   'pmhub-project/my-task': 'project/my-task/index',
   'workflow/work/todo': 'workflow/todo/index',
   'workflow/work/finished': 'workflow/finished/index',
+  'workflow/work/own': 'workflow/own/index',
+  'workflow/work/copy': 'workflow/copy/index',
+  'workflow/work/claim': 'workflow/claim/index',
+  'workflow/work/index': 'workflow/work/index',
+  'project/task-type/index': 'project/task-type/index',
+  'pmhub-project/task-type': 'project/task-type/index',
 }
 
 /** 同一 list 页按菜单 component 定默认 Tab */

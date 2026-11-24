@@ -43,4 +43,9 @@ public class TaskForgeConfig {
     public static String getDownloadPath() {
         return getProfile() + "/download/";
     }
+
+    /** 头像目录：{profile}/avatar */
+    public static String getAvatarPath() {
+        return getProfile() + "/avatar";
+    }
 }

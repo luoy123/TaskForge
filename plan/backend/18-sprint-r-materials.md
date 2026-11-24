@@ -11,14 +11,14 @@
 
 GitHub 文件树后半被截断，物料主数据类在你本机 pmhub 里按名搜 `Materials`。已确认的审批类如下。
 
-| 看 pmhub | TaskForge |
-|----------|-----------|
-| 本地 `pmhub-project` 里搜物料实体 / `MaterialsController`（表 `pmhub_materials`） | **新建模块** `taskforge-materials/`：`domain/Materials.java`、Mapper、`MaterialsServiceImpl`、`taskforge-admin/.../controller/materials/MaterialsController.java` |
-| `pmhub-workflow/.../domain/MaterialsApprovalSet.java` | **新建** `taskforge-workflow/.../domain/MaterialsApprovalSet.java` |
-| `.../domain/dto/MaterialsApprovalSetDTO.java`、`vo/MaterialsApprovalSetVO.java` | **新建** 同名 DTO/VO |
-| `.../mapper/MaterialsApprovalSetMapper.java` | **新建** 同名 Mapper |
-| `.../domain/WfMaterialsScrappedProcess.java`、`mapper/WfMaterialsScrappedProcessMapper.java` | **新建** 同名（报废流程关联） |
-| `pmhub-workflow/.../listener/strategy/SupplierApprovalListenerExecutor.java` | **新建** `taskforge-workflow/.../listener/` 下一个结束监听，通过后回写物料；不必抄供应商策略的全部类 |
+| 看 pmhub                                                                                     | TaskForge                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 本地 `pmhub-project` 里搜物料实体 / `MaterialsController`（表 `pmhub_materials`）                      | **新建模块** `taskforge-materials/`：`domain/Materials.java`、Mapper、`MaterialsServiceImpl`、`taskforge-admin/.../controller/materials/MaterialsController.java` |
+| `pmhub-workflow/.../domain/MaterialsApprovalSet.java`                                       | **新建** `taskforge-workflow/.../domain/MaterialsApprovalSet.java`                                                                                          |
+| `.../domain/dto/MaterialsApprovalSetDTO.java`、`vo/MaterialsApprovalSetVO.java`              | **新建** 同名 DTO/VO                                                                                                                                          |
+| `.../mapper/MaterialsApprovalSetMapper.java`                                                | **新建** 同名 Mapper                                                                                                                                          |
+| `.../domain/WfMaterialsScrappedProcess.java`、`mapper/WfMaterialsScrappedProcessMapper.java` | **新建** 同名（报废流程关联）                                                                                                                                         |
+| `pmhub-workflow/.../listener/strategy/SupplierApprovalListenerExecutor.java`                | **新建** `taskforge-workflow/.../listener/` 下一个结束监听，通过后回写物料；不必抄供应商策略的全部类                                                                                    |
 
 父 `pom.xml`、`taskforge-admin/pom.xml` 增加 `taskforge-materials`。表不新建，用 `pmhub_materials`、`pmhub_materials_approval_set`。
 

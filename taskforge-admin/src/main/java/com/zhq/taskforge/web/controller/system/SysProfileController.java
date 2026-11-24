@@ -1,25 +1,32 @@
 package com.zhq.taskforge.web.controller.system;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.zhq.taskforge.common.annotation.Log;
+import com.zhq.taskforge.common.config.TaskForgeConfig;
 import com.zhq.taskforge.common.core.domain.R;
 import com.zhq.taskforge.common.core.domain.entity.SysUser;
 import com.zhq.taskforge.common.core.domain.model.LoginUser;
 import com.zhq.taskforge.common.enums.BusinessType;
 import com.zhq.taskforge.common.utils.SecurityUtils;
+import com.zhq.taskforge.common.utils.file.FileUploadUtils;
 import com.zhq.taskforge.framework.web.service.TokenService;
 import com.zhq.taskforge.system.service.ISysUserService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.util.StringUtils;
 
 @RestController
 @RequestMapping("/system/user/profile")
@@ -93,5 +100,52 @@ public class SysProfileController {
         loginUser.getUser().setPassword(encrypted);
         tokenService.setLoginUser(loginUser);
         return R.ok();
+    }
+
+    @PostMapping("/avatar")
+    @Operation(summary = "上传头像")
+    @Log(title = "个人信息", businessType = BusinessType.UPDATE)
+    public R<Map<String, String>> avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception {
+        if (file == null || file.isEmpty()) {
+            return R.fail("上传文件不能为空");
+        }
+        // 绝对路径落盘；库与前端存 /profile/ 相对 URL，方便直链
+        String absPath = FileUploadUtils.uploadAvatarFile(file);
+        String imgUrl = toProfileUrl(absPath);
+        Long userId = SecurityUtils.getUserId();
+        iSysUserService.updateUserAvatar(userId, imgUrl);
+
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        loginUser.getUser().setAvatar(imgUrl);
+        tokenService.setLoginUser(loginUser);
+
+        Map<String, String> data = new HashMap<>(2);
+        data.put("imgUrl", imgUrl);
+        return R.ok(data);
+    }
+
+    /** 把磁盘绝对路径转成 /profile/... 相对 URL */
+    private static String toProfileUrl(String absPath) {
+        if (absPath == null) {
+            return "";
+        }
+        String normalized = absPath.replace("\\", "/");
+        String profile = TaskForgeConfig.getProfile();
+        if (profile != null) {
+            String p = profile.replace("\\", "/");
+            int idx = normalized.indexOf(p);
+            if (idx >= 0) {
+                String rel = normalized.substring(idx + p.length());
+                if (!rel.startsWith("/")) {
+                    rel = "/" + rel;
+                }
+                return "/profile" + rel;
+            }
+        }
+        int avatarIdx = normalized.indexOf("/avatar/");
+        if (avatarIdx >= 0) {
+            return "/profile" + normalized.substring(avatarIdx);
+        }
+        return absPath;
     }
 }

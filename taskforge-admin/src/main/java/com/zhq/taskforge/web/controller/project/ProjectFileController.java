@@ -77,4 +77,11 @@ public class ProjectFileController {
     public void download(@RequestParam("fileId") String fileId, HttpServletResponse response) throws Exception {
         projectFileService.download(fileId, response);
     }
+
+    @PostMapping("/zip")
+    @Operation(summary = "批量打包下载")
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.PROJECT_FILE_LIST + "')")
+    public void zip(@RequestBody ProjectFileIdsVO req, HttpServletResponse response) throws Exception {
+        projectFileService.zipDownload(req.getFileIds(), response);
+    }
 }

@@ -15,6 +15,9 @@ public class PermissionConstants {
     public static final String USER_EDIT = "system:user:edit";
     public static final String USER_REMOVE = "system:user:remove";
     public static final String USER_RESET_PWD = "system:user:resetPwd";
+    /** 用户导入导出（菜单 1004 / 1005） */
+    public static final String USER_EXPORT = "system:user:export";
+    public static final String USER_IMPORT = "system:user:import";
 
     /**
      * 角色模块权限
@@ -24,6 +27,8 @@ public class PermissionConstants {
     public static final String ROLE_ADD = "system:role:add";
     public static final String ROLE_EDIT = "system:role:edit";
     public static final String ROLE_REMOVE = "system:role:remove";
+    /** 角色分配用户（复用角色编辑） */
+    public static final String ROLE_AUTH_USER = "system:role:edit";
 
     /**
      * 菜单模块权限
@@ -146,6 +151,18 @@ public class PermissionConstants {
     public static final String PROJECT_FILE_RENAME = "project:file:rename";
     public static final String PROJECT_FILE_DELETE = "project:file:delete";
 
+    /** 项目动态 */
+    public static final String PROJECT_LOG_LIST = "project:log:list";
+
+    /** 任务类型 */
+    public static final String PROJECT_TASK_TYPE_LIST = "project:taskType:list";
+    public static final String PROJECT_TASK_TYPE_ADD = "project:taskType:add";
+    public static final String PROJECT_TASK_TYPE_EDIT = "project:taskType:edit";
+    public static final String PROJECT_TASK_TYPE_REMOVE = "project:taskType:remove";
+
+    /** 任务认领（非流程 claim） */
+    public static final String PROJECT_TASK_CLAIM = "project:task:claim";
+
     /**
      * 工作流（Sprint H；菜单可后补，先保证权限字常量存在）
      */
@@ -200,5 +217,43 @@ public class PermissionConstants {
     public static final String GEN_IMPORT = "tool:gen:import";
     public static final String GEN_PREVIEW = "tool:gen:preview";
     public static final String GEN_CODE = "tool:gen:code";
+
+     /**
+     * 流程平台（Sprint P；对齐 sys_menu 121～130 及按钮）
+     */
+     public static final String WF_CATEGORY_LIST = "workflow:category:list";
+     public static final String WF_CATEGORY_QUERY = "workflow:category:query";
+     public static final String WF_CATEGORY_ADD = "workflow:category:add";
+     public static final String WF_CATEGORY_EDIT = "workflow:category:edit";
+     public static final String WF_CATEGORY_REMOVE = "workflow:category:remove";
+     public static final String WF_CATEGORY_LIST_ALL = "workflow:category:listAll";
+ 
+     public static final String WF_FORM_LIST = "workflow:form:list";
+     public static final String WF_FORM_QUERY = "workflow:form:query";
+     public static final String WF_FORM_ADD = "workflow:form:add";
+     public static final String WF_FORM_EDIT = "workflow:form:edit";
+     public static final String WF_FORM_REMOVE = "workflow:form:remove";
+ 
+     public static final String WF_MODEL_LIST = "workflow:model:list";
+     public static final String WF_MODEL_QUERY = "workflow:model:query";
+     public static final String WF_MODEL_SAVE = "workflow:model:save";
+     public static final String WF_MODEL_REMOVE = "workflow:model:remove";
+     public static final String WF_MODEL_EXPORT = "workflow:model:export";
+     public static final String WF_MODEL_IMPORT = "workflow:model:import";
+     public static final String WF_MODEL_DEPLOY = "workflow:model:deploy";
+ 
+     public static final String WF_DEPLOY_LIST = "workflow:deploy:list";
+     public static final String WF_DEPLOY_QUERY = "workflow:deploy:query";
+     public static final String WF_DEPLOY_REMOVE = "workflow:deploy:remove";
+     public static final String WF_DEPLOY_STATE = "workflow:deploy:state";
+ 
+     public static final String WF_PROCESS_OWN_LIST = "workflow:process:ownList";
+     public static final String WF_PROCESS_QUERY = "workflow:process:query";
+     public static final String WF_PROCESS_CANCEL = "workflow:process:cancel";
+     public static final String WF_PROCESS_CLAIM = "workflow:process:claim";
+     public static final String WF_PROCESS_CLAIM_LIST = "workflow:process:claimList";
+     /** 转办 / 委派 / 抄送都算「办理」 */
+     public static final String WF_PROCESS_APPROVAL = "workflow:process:approval";
+     public static final String WF_PROCESS_COPY_LIST = "workflow:process:copyList";
 
 }

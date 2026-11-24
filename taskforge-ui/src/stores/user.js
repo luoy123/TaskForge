@@ -6,6 +6,8 @@ import { usePermissionStore } from '@/stores/permission'
 export const useUserStore = defineStore('user', () => {
   const token = ref(localStorage.getItem('Admin-Token') || '')
   const name = ref('')
+  const nickName = ref('')
+  const avatar = ref('')
   const userId = ref(null)
   const roles = ref([])
   const permissions = ref([])
@@ -30,10 +32,17 @@ export const useUserStore = defineStore('user', () => {
   async function fetchUserInfo() {
     const { data: res } = await getInfo()
     const payload = res.data || {}
-    name.value = payload.user?.userName || ''
-    userId.value = payload.user?.userId ?? null
+    const user = payload.user || {}
+    name.value = user.userName || ''
+    nickName.value = user.nickName || ''
+    avatar.value = user.avatar || ''
+    userId.value = user.userId ?? null
     roles.value = payload.roles || []
     permissions.value = payload.permissions || []
+  }
+
+  function setAvatar(url) {
+    avatar.value = url || ''
   }
 
   function logout() {
@@ -44,11 +53,25 @@ export const useUserStore = defineStore('user', () => {
     }
     token.value = ''
     name.value = ''
+    nickName.value = ''
+    avatar.value = ''
     userId.value = null
     roles.value = []
     permissions.value = []
     localStorage.removeItem('Admin-Token')
   }
 
-  return { token, name, userId, roles, permissions, login, fetchUserInfo, logout }
+  return {
+    token,
+    name,
+    nickName,
+    avatar,
+    userId,
+    roles,
+    permissions,
+    login,
+    fetchUserInfo,
+    setAvatar,
+    logout,
+  }
 })

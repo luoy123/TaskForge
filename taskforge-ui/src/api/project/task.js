@@ -81,3 +81,8 @@ export function importTasks(formData) {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
 }
+
+/** POST /project/task/claim  body: { taskId }  待认领(4) → 未开始(0) */
+export function claimTask(data) {
+  return request.post('/project/task/claim', data)
+}

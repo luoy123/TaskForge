@@ -24,3 +24,33 @@ export function updateUser(data) {
 export function delUser(userIds) {
   return request.delete(`/system/user/${userIds}`)
 }
+
+/** GET /system/user/export → blob（条件同列表） */
+export function exportUser(params) {
+  return request.get('/system/user/export', {
+    params,
+    responseType: 'blob',
+  })
+}
+
+/** POST /system/user/import  multipart file */
+export function importUser(formData) {
+  return request.post('/system/user/import', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
+/** GET /system/user/authRole/allocatedList?roleId= */
+export function allocatedUserList(params) {
+  return request.get('/system/user/authRole/allocatedList', { params })
+}
+
+/** GET /system/user/authRole/unallocatedList?roleId= */
+export function unallocatedUserList(params) {
+  return request.get('/system/user/authRole/unallocatedList', { params })
+}
+
+/** PUT /system/user/authRole  body: { roleId, userIds } 增量绑定 */
+export function authRole(data) {
+  return request.put('/system/user/authRole', data)
+}

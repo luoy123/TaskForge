@@ -32,3 +32,10 @@ export function downloadFile(fileId) {
     responseType: 'blob',
   })
 }
+
+/** POST /project/file/zip  body: { fileIds: string[] } → blob */
+export function zipFiles(fileIds) {
+  return request.post('/project/file/zip', { fileIds }, {
+    responseType: 'blob',
+  })
+}

@@ -32,4 +32,16 @@
     </choose>
     order by pl.created_time desc
 </select>
+
+<select id="selectProjectLogPage" resultType="com.zhq.taskforge.project.domain.vo.task.TaskLogVO">
+    SELECT pl.id, pl.log_type, pl.operate_type, pl.content, pl.remark,
+           pl.user_id, pl.created_by, pl.created_time, su.nick_name
+    FROM pmhub_project_log pl
+    LEFT JOIN sys_user su ON su.user_id = pl.user_id
+    WHERE pl.project_id = #{projectId}
+    <if test="logType != null">
+      AND pl.log_type = #{logType}
+    </if>
+    ORDER BY pl.created_time DESC
+</select>
 </mapper>

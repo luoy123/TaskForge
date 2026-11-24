@@ -8,6 +8,16 @@
         <el-button type="primary" @click="handleQuery">搜索</el-button>
         <el-button @click="resetQuery">重置</el-button>
         <el-button v-hasPermi="'system:user:add'" type="success" @click="openDialog()">新增</el-button>
+        <el-button v-hasPermi="'system:user:export'" @click="handleExport">导出</el-button>
+        <el-upload
+          v-hasPermi="'system:user:import'"
+          :show-file-list="false"
+          :http-request="handleImport"
+          accept=".xlsx,.xls"
+          style="display: inline-block; margin-left: 8px"
+        >
+          <el-button type="warning">导入</el-button>
+        </el-upload>
       </el-form-item>
     </el-form>
 
@@ -75,7 +85,15 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { addUser, delUser, listUser, updateUser } from '@/api/system/user'
+import {
+  addUser,
+  delUser,
+  exportUser,
+  importUser,
+  listUser,
+  updateUser,
+} from '@/api/system/user'
+import { saveBlobResponse } from '@/utils/download'
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -140,66 +158,64 @@ function resetQuery() {
   handleQuery()
 }
 
-/** ========== 【学员填写 C】拉取列表 ==========
- * 调用 listUser(query)，响应结构：
- *   const { data: res } = await listUser(query)
- *   // res = R，res.data = MyBatis-Plus Page
- *   // Page.records → 表格行；Page.total → 总数
- * 记得 loading 开关；catch 里也可关掉 loading
- * 在下面实现 getList：
- */
 async function getList() {
-  // TODO C
   loading.value = true
-  try{
-
-    const {data: res} = await listUser(query)
-    tableData.value =res.data.records || []
+  try {
+    const { data: res } = await listUser(query)
+    tableData.value = res.data.records || []
     total.value = res.data.total || 0
-  }finally{
+  } finally {
     loading.value = false
   }
-  
 }
 
-/** ========== 【学员填写 D】提交新增/编辑 ==========
- * 1. await formRef.value.validate()
- * 2. 有 form.userId → updateUser(form)；否则 → addUser(form)
- * 3. 成功：ElMessage.success、关对话框、getList()
- * 提示：const { data: res } 不必再用，拦截器已保证 code===200 才会继续
- * 在下面实现 submitForm：
- */
 async function submitForm() {
-  // TODO D
   await formRef.value.validate()
   submitLoading.value = true
-  try{
-    if(form.userId){
+  try {
+    if (form.userId) {
       await updateUser(form)
       ElMessage.success('修改成功')
-    }else{
+    } else {
       await addUser(form)
       ElMessage.success('新增成功')
     }
     dialogVisible.value = false
     getList()
-  }finally{
+  } finally {
     submitLoading.value = false
   }
 }
 
-/** ========== 【学员填写 E】删除 ==========
- * 1. ElMessageBox.confirm 确认
- * 2. await delUser(row.userId)   // 单个 id 即可
- * 3. 成功提示 + getList()
- * 在下面实现 handleDelete：
- */
 async function handleDelete(row) {
-  // TODO E
-  await ElMessageBox.confirm(`确定删除该用户${row.userName}?`,'提示',{type: 'warning'})
+  await ElMessageBox.confirm(`确定删除该用户${row.userName}?`, '提示', { type: 'warning' })
   await delUser(row.userId)
   ElMessage.success('删除成功')
   getList()
+}
+
+async function handleExport() {
+  try {
+    const params = { userName: query.userName || undefined }
+    const response = await exportUser(params)
+    await saveBlobResponse(response, '用户数据.xlsx')
+    ElMessage.success('导出成功')
+  } catch (e) {
+    ElMessage.error(e.message || '导出失败')
+  }
+}
+
+async function handleImport(option) {
+  const formData = new FormData()
+  formData.append('file', option.file)
+  try {
+    const { data: res } = await importUser(formData)
+    ElMessage.success(res.data || res.message || '导入成功')
+    option.onSuccess?.()
+    getList()
+  } catch (e) {
+    option.onError?.(e)
+  }
 }
 
 onMounted(() => {

@@ -209,6 +209,16 @@ public class ProjectTaskController {
         return R.ok(projectTaskService.queryNotifyList(req.getTaskId()));
     }
 
+    @PostMapping("/claim")
+    @Operation(summary = "认领任务（待认领→未开始）")
+    @Log(title = "任务管理", businessType = BusinessType.UPDATE)
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.PROJECT_TASK_CLAIM + "','"
+            + PermissionConstants.PROJECT_TASK_EDIT + "')")
+    public R<Void> claim(@RequestBody TaskReqVO req) {
+        projectTaskService.claim(req.getTaskId());
+        return R.ok();
+    }
+
     private void writeExcel(HttpServletResponse response, String sheetName, List<TaskExportVO> list)
             throws Exception {
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");

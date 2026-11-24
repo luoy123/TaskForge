@@ -18,6 +18,7 @@
       <el-form :inline="true" class="toolbar" @submit.prevent>
         <el-form-item>
           <el-button v-hasPermi="'project:task:add'" type="success" @click="openDialog()">新增任务</el-button>
+          <el-button link type="primary" @click="router.push('/project/task-type')">任务类型</el-button>
           <el-button @click="getList">刷新</el-button>
           <el-button
             v-hasPermi="'project:task:list'"
@@ -55,9 +56,16 @@
         <el-table-column prop="priorityName" label="优先级" width="100" />
         <el-table-column prop="nickName" label="执行人" width="120" />
         <el-table-column prop="createdTime" label="创建时间" width="180" />
-        <el-table-column label="操作" width="340" fixed="right">
+        <el-table-column label="操作" width="400" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
+            <el-button
+              v-if="row.status === 4"
+              v-hasPermi="'project:task:claim'"
+              link
+              type="warning"
+              @click="handleClaim(row)"
+            >认领</el-button>
             <el-button
               v-hasPermi="'project:task:approve'"
               link
@@ -107,6 +115,22 @@
         </el-form-item>
         <el-form-item label="描述">
           <el-input v-model="form.description" type="textarea" rows="3" />
+        </el-form-item>
+        <el-form-item v-if="!form.taskId" label="任务类型">
+          <el-select
+            v-model="form.taskTypeId"
+            clearable
+            filterable
+            placeholder="可选"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="t in taskTypeOptions"
+              :key="t.id"
+              :label="t.typeName"
+              :value="t.id"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item v-if="form.taskId" label="状态">
           <el-select
@@ -164,6 +188,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   addTask,
+  claimTask,
   delTask,
   editTask,
   exportAllTasks,
@@ -171,6 +196,7 @@ import {
   importTasks,
   listTask,
 } from '@/api/project/task'
+import { listAllTaskType } from '@/api/project/taskType'
 import FilePanel from '@/components/project/FilePanel.vue'
 import TaskDetailDrawer from '@/components/project/TaskDetailDrawer.vue'
 import ApprovalTag from '@/components/workflow/ApprovalTag.vue'
@@ -213,10 +239,13 @@ const PRIORITY_OPTIONS = [
   { value: 4, label: '最低' },
 ]
 
+const taskTypeOptions = ref([])
+
 const form = reactive({
   taskId: undefined,
   taskName: '',
   description: '',
+  taskTypeId: undefined,
   status: undefined,
   /** 打开编辑框时的原状态，用来判断用户有没有改 */
   originStatus: undefined,
@@ -237,11 +266,21 @@ function resetForm() {
   form.taskId = undefined
   form.taskName = ''
   form.description = ''
+  form.taskTypeId = undefined
   form.status = undefined
   form.originStatus = undefined
   form.taskPriority = undefined
   form.originPriority = undefined
   form.approving = false
+}
+
+async function loadTaskTypes() {
+  try {
+    const { data: res } = await listAllTaskType()
+    taskTypeOptions.value = res.data || []
+  } catch {
+    taskTypeOptions.value = []
+  }
 }
 
 function isChanged(value, origin) {
@@ -262,6 +301,7 @@ function openDialog(row) {
     form.approving = isApproving(row)
   } else {
     dialogTitle.value = '新增任务'
+    loadTaskTypes()
   }
   dialogVisible.value = true
 }
@@ -327,11 +367,15 @@ async function submitForm() {
       await editTask(payload)
       ElMessage.success('修改成功')
     } else {
-      await addTask({
+      const payload = {
         projectId: projectId.value,
         taskName: form.taskName,
         description: form.description,
-      })
+      }
+      if (form.taskTypeId) {
+        payload.taskTypeId = form.taskTypeId
+      }
+      await addTask(payload)
       ElMessage.success('新增成功')
     }
     dialogVisible.value = false
@@ -347,6 +391,13 @@ async function handleDelete(row) {
   await ElMessageBox.confirm(`确认删除任务「${row.taskName}」？`, '提示', { type: 'warning' })
   await delTask({ taskId: row.taskId })
   ElMessage.success('删除成功')
+  getList()
+}
+
+async function handleClaim(row) {
+  await ElMessageBox.confirm(`确认认领任务「${row.taskName}」？`, '提示', { type: 'info' })
+  await claimTask({ taskId: row.taskId })
+  ElMessage.success('认领成功')
   getList()
 }
 

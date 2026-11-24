@@ -1,6 +1,9 @@
 package com.zhq.taskforge.web.controller.system;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,7 +18,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zhq.taskforge.common.annotation.Log;
 import com.zhq.taskforge.common.annotation.RepeatSubmit;
@@ -25,11 +30,14 @@ import com.zhq.taskforge.common.core.domain.entity.SysUser;
 import com.zhq.taskforge.common.core.domain.model.LoginUser;
 import com.zhq.taskforge.common.enums.BusinessType;
 import com.zhq.taskforge.common.utils.SecurityUtils;
+import com.zhq.taskforge.system.domain.bo.AuthRoleBo;
+import com.zhq.taskforge.system.domain.vo.UserExcelVO;
 import com.zhq.taskforge.system.domain.vo.UserInfoResponseVo;
 import com.zhq.taskforge.system.service.ISysUserService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/system/user")
@@ -62,6 +70,68 @@ public class SysUserController {
             SysUser sysUser) {
         Page<SysUser> page = iSysUserService.selectUserPage(pageNum, pageSize, sysUser);
         return R.ok(page);
+    }
+
+    @GetMapping("/export")
+    @Operation(summary = "导出用户")
+    @Log(title = "用户管理", businessType = BusinessType.EXPORT)
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.USER_EXPORT + "')")
+    public void export(SysUser query, HttpServletResponse response) throws Exception {
+        List<SysUser> users = iSysUserService.selectUserList(query);
+        List<UserExcelVO> rows = users.stream().map(u -> {
+            UserExcelVO vo = new UserExcelVO();
+            vo.setUserName(u.getUserName());
+            vo.setNickName(u.getNickName());
+            vo.setPhonenumber(u.getPhonenumber());
+            vo.setEmail(u.getEmail());
+            vo.setSex(u.getSex());
+            vo.setStatus(u.getStatus() == null ? null : String.valueOf(u.getStatus()));
+            return vo;
+        }).collect(Collectors.toList());
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        String fileName = URLEncoder.encode("用户数据", StandardCharsets.UTF_8).replace("+", "%20");
+        response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+        EasyExcel.write(response.getOutputStream(), UserExcelVO.class).sheet("用户").doWrite(rows);
+    }
+
+    @PostMapping("/import")
+    @Operation(summary = "导入用户（存在则更新昵称/手机，不存在则插入）")
+    @Log(title = "用户管理", businessType = BusinessType.IMPORT)
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.USER_IMPORT + "')")
+    public R<String> importData(@RequestParam("file") MultipartFile file) throws Exception {
+        if (file == null || file.isEmpty()) {
+            return R.fail("请上传 Excel");
+        }
+        List<UserExcelVO> rows = EasyExcel.read(file.getInputStream())
+                .head(UserExcelVO.class).sheet().doReadSync();
+        return R.ok(iSysUserService.importUser(rows, SecurityUtils.getUsername()));
+    }
+
+    @GetMapping("/authRole/allocatedList")
+    @Operation(summary = "已分配该角色的用户")
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.ROLE_AUTH_USER + "')")
+    public R<List<SysUser>> allocatedList(@RequestParam Long roleId,
+            @RequestParam(required = false) String userName) {
+        return R.ok(iSysUserService.selectAllocatedList(roleId, userName));
+    }
+
+    @GetMapping("/authRole/unallocatedList")
+    @Operation(summary = "未分配该角色的用户")
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.ROLE_AUTH_USER + "')")
+    public R<List<SysUser>> unallocatedList(@RequestParam Long roleId,
+            @RequestParam(required = false) String userName) {
+        return R.ok(iSysUserService.selectUnallocatedList(roleId, userName));
+    }
+
+    @PutMapping("/authRole")
+    @Operation(summary = "给角色增量绑定用户")
+    @Log(title = "角色分配用户", businessType = BusinessType.GRANT)
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.ROLE_AUTH_USER + "')")
+    public R<Void> authRole(@RequestBody AuthRoleBo bo) {
+        iSysUserService.insertAuthUsers(bo.getRoleId(), bo.getUserIds());
+        return R.ok();
     }
 
     @GetMapping("/{userId}")

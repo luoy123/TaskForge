@@ -50,4 +50,7 @@ public class TaskReqVO {
      * 不传默认为1
      */
     private Integer type;
+
+    /** 任务类型 id，可空 */
+    private String taskTypeId;
 }

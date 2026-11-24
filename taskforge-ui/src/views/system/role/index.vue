@@ -23,9 +23,16 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="180" fixed="right">
+      <el-table-column label="操作" width="260" fixed="right">
         <template #default="{ row }">
           <el-button v-hasPermi="'system:role:edit'" link type="primary" @click="openDialog(row)">编辑</el-button>
+          <el-button
+            v-hasPermi="'system:role:edit'"
+            link
+            type="primary"
+            :disabled="row.roleId === 1"
+            @click="openAuthUser(row)"
+          >分配用户</el-button>
           <el-button
             v-hasPermi="'system:role:remove'"
             link
@@ -94,6 +101,61 @@
         <el-button type="primary" :loading="submitLoading" @click="submitForm">确定</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog
+      v-model="authVisible"
+      :title="`分配用户 — ${authRoleName}`"
+      width="900px"
+      destroy-on-close
+    >
+      <el-form :inline="true" class="toolbar" @submit.prevent>
+        <el-form-item label="用户名">
+          <el-input v-model="authQuery.userName" clearable placeholder="筛选" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="loadAuthLists">搜索</el-button>
+        </el-form-item>
+      </el-form>
+      <el-row :gutter="16">
+        <el-col :span="12">
+          <div class="auth-title">未分配（勾选后点保存绑定）</div>
+          <el-table
+            v-loading="authLoading"
+            :data="unallocatedUsers"
+            border
+            size="small"
+            max-height="360"
+            @selection-change="onUnallocSelect"
+          >
+            <el-table-column type="selection" width="40" />
+            <el-table-column prop="userName" label="用户名" min-width="100" />
+            <el-table-column prop="nickName" label="昵称" min-width="100" />
+          </el-table>
+        </el-col>
+        <el-col :span="12">
+          <div class="auth-title">已分配</div>
+          <el-table
+            v-loading="authLoading"
+            :data="allocatedUsers"
+            border
+            size="small"
+            max-height="360"
+          >
+            <el-table-column prop="userName" label="用户名" min-width="100" />
+            <el-table-column prop="nickName" label="昵称" min-width="100" />
+          </el-table>
+        </el-col>
+      </el-row>
+      <template #footer>
+        <el-button @click="authVisible = false">关闭</el-button>
+        <el-button
+          type="primary"
+          :loading="authSubmitLoading"
+          :disabled="!selectedUnallocIds.length"
+          @click="submitAuthUsers"
+        >保存绑定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -102,6 +164,11 @@ import { nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { roleMenuTreeselect, treeselect } from '@/api/system/menu'
 import { addRole, delRole, listRole, updateRole } from '@/api/system/role'
+import {
+  allocatedUserList,
+  authRole,
+  unallocatedUserList,
+} from '@/api/system/user'
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -311,6 +378,61 @@ async function handleDelete(row) {
   getList()
 }
 
+const authVisible = ref(false)
+const authLoading = ref(false)
+const authSubmitLoading = ref(false)
+const authRoleId = ref(null)
+const authRoleName = ref('')
+const authQuery = reactive({ userName: '' })
+const allocatedUsers = ref([])
+const unallocatedUsers = ref([])
+const selectedUnallocIds = ref([])
+
+function openAuthUser(row) {
+  authRoleId.value = row.roleId
+  authRoleName.value = row.roleName
+  authQuery.userName = ''
+  selectedUnallocIds.value = []
+  authVisible.value = true
+  loadAuthLists()
+}
+
+function onUnallocSelect(rows) {
+  selectedUnallocIds.value = (rows || []).map((r) => r.userId)
+}
+
+async function loadAuthLists() {
+  if (!authRoleId.value) return
+  authLoading.value = true
+  try {
+    const params = { roleId: authRoleId.value, userName: authQuery.userName || undefined }
+    const [a, u] = await Promise.all([
+      allocatedUserList(params),
+      unallocatedUserList(params),
+    ])
+    allocatedUsers.value = a.data?.data || []
+    unallocatedUsers.value = u.data?.data || []
+  } finally {
+    authLoading.value = false
+  }
+}
+
+async function submitAuthUsers() {
+  if (!selectedUnallocIds.value.length) {
+    ElMessage.warning('请先勾选未分配用户')
+    return
+  }
+  authSubmitLoading.value = true
+  try {
+    await authRole({ roleId: authRoleId.value, userIds: selectedUnallocIds.value })
+    ElMessage.success('绑定成功')
+    selectedUnallocIds.value = []
+    await loadAuthLists()
+  } finally {
+    authSubmitLoading.value = false
+  }
+}
+
 onMounted(() => {
   getList()
 })
@@ -348,5 +470,10 @@ onMounted(() => {
   font-size: 12px;
   color: #94a3b8;
   line-height: 1.4;
+}
+.auth-title {
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 13px;
 }
 </style>

@@ -11,6 +11,7 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -27,6 +28,7 @@ import com.zhq.taskforge.project.domain.ProjectMember;
 import com.zhq.taskforge.project.domain.ProjectStage;
 import com.zhq.taskforge.project.domain.ProjectTask;
 import com.zhq.taskforge.project.domain.ProjectTaskNotify;
+import com.zhq.taskforge.project.domain.TaskType;
 import com.zhq.taskforge.project.domain.vo.ProjectStatisticsResVO;
 import com.zhq.taskforge.project.domain.vo.ProjectVO;
 import com.zhq.taskforge.project.domain.vo.task.BurnDownChartVO;
@@ -42,6 +44,7 @@ import com.zhq.taskforge.project.mapper.ProjectMemberMapper;
 import com.zhq.taskforge.project.mapper.ProjectStageMapper;
 import com.zhq.taskforge.project.mapper.ProjectTaskMapper;
 import com.zhq.taskforge.project.mapper.ProjectTaskNotifyMapper;
+import com.zhq.taskforge.project.mapper.TaskTypeMapper;
 import com.zhq.taskforge.project.service.IProjectTaskService;
 
 /**
@@ -62,6 +65,8 @@ public class ProjectTaskServiceImpl implements IProjectTaskService {
     private ProjectStageMapper projectStageMapper;
     @Autowired
     private ProjectTaskNotifyMapper projectTaskNotifyMapper;
+    @Autowired
+    private TaskTypeMapper taskTypeMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -97,6 +102,13 @@ public class ProjectTaskServiceImpl implements IProjectTaskService {
         task.setExecuteStatus(ProjectTaskStatusEnum.NO_STARTED.getStatus());
         task.setDeleted(0);
         task.setTaskProcess(BigDecimal.ZERO);
+        if (StringUtils.hasText(req.getTaskTypeId())) {
+            TaskType tt = taskTypeMapper.selectById(req.getTaskTypeId());
+            if (tt == null) {
+                throw new ServiceException("任务类型不存在");
+            }
+            task.setTaskTypeId(req.getTaskTypeId());
+        }
         task.setCreatedBy(SecurityUtils.getUsername());
         task.setCreatedTime(now);
         task.setUpdatedBy(SecurityUtils.getUsername());
@@ -668,6 +680,40 @@ public class ProjectTaskServiceImpl implements IProjectTaskService {
         .orderByDesc(ProjectTaskNotify::getCloseTime);
         List<ProjectTaskNotify> list = projectTaskNotifyMapper.selectList(qw);
         return list;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void claim(String taskId) {
+        if (!StringUtils.hasText(taskId)) {
+            throw new ServiceException("任务ID不能为空");
+        }
+        ProjectTask task = projectTaskMapper.selectById(taskId);
+        if (task == null || Integer.valueOf(1).equals(task.getDeleted())) {
+            throw new ServiceException("任务不存在");
+        }
+        if (!ProjectTaskStatusEnum.NO_CLAIMED.getStatus().equals(task.getStatus())) {
+            throw new ServiceException("只有待认领的任务才能认领");
+        }
+
+        Long uid = SecurityUtils.getUserId();
+        Long cnt = projectMemberMapper.selectCount(new LambdaQueryWrapper<ProjectMember>()
+                .eq(ProjectMember::getPtId, taskId)
+                .eq(ProjectMember::getType, "task")
+                .eq(ProjectMember::getUserId, uid));
+        if (cnt == null || cnt == 0) {
+            insertMember(taskId, 0, uid);
+        }
+
+        ProjectTask upd = new ProjectTask();
+        upd.setId(taskId);
+        upd.setStatus(ProjectTaskStatusEnum.NO_STARTED.getStatus());
+        upd.setUserId(uid);
+        upd.setUpdatedBy(SecurityUtils.getUsername());
+        upd.setUpdatedTime(LocalDateTime.now());
+        projectTaskMapper.updateById(upd);
+
+        saveLog("claimTask", taskId, task.getProjectId(), task.getTaskName(), "认领了任务", null);
     }
 
 }

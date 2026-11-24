@@ -16,8 +16,19 @@
     </el-aside>
     <el-container>
       <el-header class="header">
-        <span>{{ userStore.name || '未拉取用户信息' }}</span>
-        <el-button link type="primary" @click="onLogout">退出</el-button>
+        <div class="header-right">
+          <el-upload
+            :show-file-list="false"
+            accept="image/*"
+            :http-request="handleAvatarUpload"
+          >
+            <el-avatar :size="32" :src="avatarSrc" class="avatar">
+              {{ avatarLetter }}
+            </el-avatar>
+          </el-upload>
+          <span class="uname">{{ displayName }}</span>
+          <el-button link type="primary" @click="onLogout">退出</el-button>
+        </div>
       </el-header>
       <el-main>
         <router-view />
@@ -29,6 +40,8 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { uploadAvatar } from '@/api/system/profile'
 import { useUserStore } from '@/stores/user'
 import { usePermissionStore } from '@/stores/permission'
 import SidebarItem from './SidebarItem.vue'
@@ -39,6 +52,29 @@ const userStore = useUserStore()
 const permissionStore = usePermissionStore()
 const active = computed(() => route.path)
 
+const displayName = computed(
+  () => userStore.nickName || userStore.name || '未拉取用户信息',
+)
+
+const avatarLetter = computed(() => {
+  const n = displayName.value
+  return n && n !== '未拉取用户信息' ? n.slice(0, 1).toUpperCase() : '?'
+})
+
+/** /profile/... → 经 vite 代理到后端 */
+const avatarSrc = computed(() => {
+  const a = userStore.avatar
+  if (!a) return ''
+  if (a.startsWith('http://') || a.startsWith('https://') || a.startsWith('data:')) {
+    return a
+  }
+  const base = import.meta.env.VITE_APP_BASE_API || ''
+  if (a.startsWith('/profile')) {
+    return `${base}${a}`
+  }
+  return a
+})
+
 onMounted(async () => {
   if (userStore.token && !userStore.name) {
     try {
@@ -48,6 +84,20 @@ onMounted(async () => {
     }
   }
 })
+
+async function handleAvatarUpload(option) {
+  const form = new FormData()
+  form.append('avatarfile', option.file)
+  try {
+    const { data: res } = await uploadAvatar(form)
+    const imgUrl = res.data?.imgUrl || ''
+    userStore.setAvatar(imgUrl)
+    ElMessage.success('头像已更新')
+    option.onSuccess?.()
+  } catch (e) {
+    option.onError?.(e)
+  }
+}
 
 function onLogout() {
   permissionStore.resetRoutes()
@@ -93,7 +143,25 @@ function onLogout() {
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   border-bottom: 1px solid #e2e8f0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  cursor: pointer;
+  background: #0f766e;
+  color: #fff;
+  font-size: 14px;
+}
+
+.uname {
+  color: #334155;
+  font-size: 14px;
 }
 </style>

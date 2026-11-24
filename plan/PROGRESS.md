@@ -6,11 +6,46 @@
 
 ## 正在做
 
-- **后端**：[Sprint P 流程平台](./backend/16-sprint-p-workflow-platform.md)（前端对应 [frontend/10](./frontend/10-sprint-workflow-platform.md)）。
-- **当前步骤**：还没开始，下次从 P 的第一步开始，先读计划文件。
+- **后端 / 前端**：下一刀可开 [Sprint R 物料](./backend/18-sprint-r-materials.md) 或前端 [12](./frontend/12-sprint-materials.md)；或补测前端 08 审批联调。
+- **当前步骤**：F11 / Q 已验收，可提交后切下一 Sprint。
 - **写到哪**：—
 
 ## 已完成
+
+- **前端 Sprint 11 系统与任务边角**（2026-11-24 联调通过，对齐后端 Q）：
+  - F11-1：用户导出/导入；角色页「分配用户」已分配/未分配 + 增量绑定。
+  - F11-2：顶栏头像上传；后端 `/profile/**` 静态映射 + Security permitAll；`getInfo` 带回相对 URL。
+  - F11-3：登录页注册；`sys.account.registerUser=false` 时提示「未开放注册」。
+  - F11-4：`/project/task-type` 常量路由 + CRUD；新建任务可选类型；被引用删除失败。
+  - F11-5：status=4 显示认领 → 未开始。
+  - F11-6：附件多选 zip（PK）；任务附件抽屉可选 template（id=任务 id）。
+  - 顺手：`FilePanel` 模板选项只在任务侧出现（对齐 `UploadTemplateFileExecutor`）。
+
+- **Sprint Q 系统边角 + 任务协作缺口**（2026-11-24 实现）：
+  - Q1：用户 Excel 导入导出；`/system/user/authRole/*` 已分配/未分配/增量绑定。
+  - Q2：`POST /system/user/profile/avatar`。
+  - Q3：`POST /register` + `sys.account.registerUser` 开关；默认角色 id=2。
+  - Q4：`GET /common/download?path=`（限 profile 内）。
+  - Q5：`/project/taskType` CRUD；任务 add 可挂 `taskTypeId`。
+  - Q6：`UploadTemplateFileExecutor`（type=template）。
+  - Q7：`POST /project/file/zip`。
+  - Q8：`POST /project/log/list`。
+  - Q9：`POST /project/task/claim`（待认领→未开始）。
+  - 指南：[17-sprint-q-code-guide.md](./backend/17-sprint-q-code-guide.md)。
+
+- **前端 Sprint 10 流程平台页**（2026-11-24，对齐后端 P）：
+  - API：`category` / `form` / `model` / `deploy` / `instance`；`task` 增 claim·transfer·delegate·copy·claimList·copyList；`process.start`。
+  - 页面：分类、表单（JSON 文本）、模型（粘贴/导入 XML、部署、导出）、部署（挂起/激活/删）、我的申请（取消）、待签、抄送我的、发起（按 key 联调）、待办加转办/委派/抄送。
+  - `COMPONENT_ALIAS`：`workflow/work/{own,copy,claim,todo,finished}` → 对应 views。
+
+- **Sprint P 流程平台**（2026-11-24 验收）：
+  - P0–P3：分类 / 表单 / 模型 / 部署（含表单快照 `formKey=key_{formId}`）。
+  - P4：定义挂起 / 激活；挂起后不能再启。
+  - P5：我的申请、详情、发起人取消；`WfBizStatusSync.onRejected`。
+  - P6：签收 / 转办 / 委派 / 抄送 / claimList / copyList；complete 支持 `resolveTask`。
+  - P7：`GlobalProcessEndListener` + `FlowableListenerConfig` 注册 `PROCESS_COMPLETED`；`complete` 去掉过渡 `onApproved`，通过路径由监听回写（`isFailOnException=true`）。
+  - 冒烟（P7）：`startTaskApprove` → `complete` → 任务 status=进行中、`approved=1`、`instance_id` 空、`my`=已完成；`reject` → status 回未开始、`approved=2`、`my`=已驳回。
+  - 完整代码见 [16-sprint-p-code-guide.md](./backend/16-sprint-p-code-guide.md)。
 
 - **Sprint O 代码生成 + 前端 16**（2026-11-13 验收，O2-3 起由助手代写）：
   - 新模块 `taskforge-generator`：`VelocityConfig` 单例引擎、非静态 `GenConfig`（`application.yml` 的 `gen:`），由 `GenTableServiceImpl` 注入后当参数传给静态 `GenUtils`。

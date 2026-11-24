@@ -35,6 +35,14 @@ public final class FileUploadUtils {
         return upload(TaskForgeConfig.getCoverPath(), file);
     }
 
+    public static String uploadAvatarFile(MultipartFile file) throws IOException {
+        return upload(TaskForgeConfig.getAvatarPath(), file);
+    }
+
+    public static String uploadTemplateFile(MultipartFile file) throws IOException {
+        return upload(TaskForgeConfig.getTemplatePath(), file);
+    }
+
     public static String upload(String baseDir, MultipartFile file) throws IOException {
         if (file == null || file.isEmpty() || file.getOriginalFilename() == null
                 || file.getOriginalFilename().isBlank()) {
