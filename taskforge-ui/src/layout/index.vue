@@ -35,7 +35,7 @@
           <el-button link type="primary" @click="onLogout">退出</el-button>
         </div>
       </el-header>
-      <MessageDrawer v-model="msgDrawerOpen" @changed="onMessagesChanged" />
+      <MessageDrawer ref="msgDrawerRef" v-model="msgDrawerOpen" @changed="onMessagesChanged" />
       <el-main>
         <router-view />
       </el-main>
@@ -44,11 +44,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElNotification } from 'element-plus'
 import { uploadAvatar } from '@/api/system/profile'
 import { listMyMessage } from '@/api/oa/message'
+import { connectWs, closeWs } from '@/utils/websocket'
 import { useUserStore } from '@/stores/user'
 import { usePermissionStore } from '@/stores/permission'
 import SidebarItem from './SidebarItem.vue'
@@ -61,6 +62,7 @@ const permissionStore = usePermissionStore()
 const active = computed(() => route.path)
 
 const msgDrawerOpen = ref(false)
+const msgDrawerRef = ref(null)
 const unreadCount = ref(0)
 
 const displayName = computed(
@@ -96,8 +98,30 @@ onMounted(async () => {
   }
   if (userStore.token) {
     refreshUnread()
+    startWs()
   }
 })
+
+onUnmounted(() => {
+  closeWs()
+})
+
+function startWs() {
+  if (!userStore.token) return
+  connectWs(userStore.token, {
+    onMessage: (data) => {
+      ElNotification({
+        title: data.title || '新消息',
+        message: data.content || '',
+        duration: 4500,
+      })
+      refreshUnread()
+      if (msgDrawerOpen.value) {
+        msgDrawerRef.value?.loadList?.()
+      }
+    },
+  })
+}
 
 function onMessagesChanged(list) {
   unreadCount.value = (list || []).filter((m) => m.readFlag === 0).length
@@ -127,6 +151,7 @@ async function handleAvatarUpload(option) {
 }
 
 function onLogout() {
+  closeWs()
   permissionStore.resetRoutes()
   userStore.logout()
   router.push('/login')

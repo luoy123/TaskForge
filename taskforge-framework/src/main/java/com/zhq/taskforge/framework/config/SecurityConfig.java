@@ -54,7 +54,8 @@ public class SecurityConfig {
                         "/public/link/open",
                         "/oa/wx/callback",
                         "/oauth2/token",
-                        "/oauth2/client").permitAll()
+                        "/oauth2/client",
+                        "/websocket/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();

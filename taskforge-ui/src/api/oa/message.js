@@ -9,3 +9,13 @@ export function listMyMessage() {
 export function markMessageRead(ids) {
   return request.put('/oa/message/read', ids)
 }
+
+/** GET /oa/message/onlineCount  WebSocket 连接数（非 Redis 在线用户） */
+export function getOnlineCount() {
+  return request.get('/oa/message/onlineCount')
+}
+
+/** POST /oa/message/pushTest  管理员给自己推测试消息 */
+export function pushTestMessage() {
+  return request.post('/oa/message/pushTest')
+}

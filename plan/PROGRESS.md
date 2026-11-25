@@ -6,12 +6,20 @@
 
 ## 正在做
 
-- **下一刀**：前端 [18](./frontend/18-sprint-websocket.md) 或你指定其它 Sprint。
-- **当前步骤**：前端 Sprint 17 站内消息已实现；U + F17 待审查确认后提交。
-- **写到哪**：顶栏铃铛 + `MessageDrawer`；`api/oa/message.js`。
-- **卡住的点**：提交前注意 `application-dev.yml` 企微密钥。
+- **下一刀**：可选 [23-sprint-w-async-mq.md](./backend/23-sprint-w-async-mq.md) / 前端 [19](./frontend/19-sprint-async-admin.md)，或你指定。
+- **当前步骤**：Sprint V + F18 已验收，待本地提交。
+- **写到哪**：见下方「已完成 · Sprint V」。
+- **卡住的点**：无。
 
 ## 已完成
+
+- **Sprint V WebSocket + 前端 F18**（2026-11-25 联调）：
+  - `/websocket/message?token=` 握手验 JWT；`WebSocketUsers` 按 userId；同用户踢旧连接。
+  - `DbMessageSender` insert 后 `RealtimeMessagePush`；`onlineCount` / `pushTest`。
+  - 前端 `utils/websocket.js`、layout 通知 + 刷新未读；vite `ws: true`。
+  - 指南：[22-sprint-v-code-guide.md](./backend/22-sprint-v-code-guide.md)。
+
+- **前端 Sprint 17 站内消息**（2026-11-25）：顶栏铃铛 + `MessageDrawer`；`api/oa/message.js`；bizType 跳转。
 
 - **Sprint U 消息 / 企微 / OAuth2**（2026-11-25 联调）：
   - U1–U2：`MessageSender`、指派 / 逾期 Job / 审批挂点；`/oa/message/my|read`。

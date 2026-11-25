@@ -31,6 +31,7 @@ export default defineConfig({
       '/dev-api': {
         target: 'http://localhost:1234',
         changeOrigin: true,
+        ws: true,
         rewrite: (path) => path.replace(/^\/dev-api/, ''),
       },
     },

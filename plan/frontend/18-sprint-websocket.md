@@ -1,7 +1,8 @@
 # 前端 Sprint 18：WebSocket 推送（对齐后端 V）
 
 > **编号**：`plan/frontend/18`  
-> **状态**：排队（等后端 [V](../backend/22-sprint-v-websocket.md)；有 [17](./17-sprint-message.md) 时体验完整）  
+> **状态**：已实现（对齐后端 V；layout 连 WS + 通知刷新未读）  
+
 > **目标**：登录后建立 WebSocket，收到站内消息时弹出通知并更新未读数。  
 > **不做**：多实例集群、自己把消息存 localStorage 当收件箱（收件箱以 U 的接口为准）。
 

@@ -41,7 +41,7 @@ plan/
 | [19-sprint-s-document.md](./backend/19-sprint-s-document.md) | S 文档 | ✅ |
 | [20-sprint-t-public-file.md](./backend/20-sprint-t-public-file.md) | T 公共文件 | ✅（[指南](./backend/20-sprint-t-code-guide.md)） |
 | [21-sprint-u-oa-message.md](./backend/21-sprint-u-oa-message.md) | U 消息/企微/OAuth2 | ● U0–U4 联调通过 |
-| [22-sprint-v-websocket.md](./backend/22-sprint-v-websocket.md) | V WebSocket | ○ |
+| [22-sprint-v-websocket.md](./backend/22-sprint-v-websocket.md) | V WebSocket | ● V0–V3 + F18（[指南](./backend/22-sprint-v-code-guide.md)） |
 | [23-sprint-w-async-mq.md](./backend/23-sprint-w-async-mq.md) | W 异步投递 | ○ 可选 |
 
 ## 前端 `frontend/`

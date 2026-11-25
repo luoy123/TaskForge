@@ -55,19 +55,30 @@ public class TokenService {
     }
 
     public LoginUser getLoginUser(HttpServletRequest request) {
-        String token = getToken(request);
-        if (StringUtils.isNotEmpty(token)) {
-            try {
-                JWT jwt = JWTUtil.parseToken(token).setSigner(getSigner());
-                if (!jwt.verify())
-                    return null;
-                String uuid = (String) jwt.getPayload("uuid");
-                String userKey = getTokenKey(uuid);
-                return redisCache.getCacheObject(userKey);
-            } catch (Exception ignored) {
-            }
+        return getLoginUserByJwt(getToken(request));
+    }
+
+    /**
+     * WebSocket 握手等场景：从 JWT 字符串还原 LoginUser（走 Redis）。
+     * @return 无效或过期返回 null
+     */
+    public LoginUser getLoginUserByJwt(String jwtToken) {
+        if (StringUtils.isEmpty(jwtToken)) {
+            return null;
         }
-        return null;
+        if (jwtToken.startsWith(Constants.TOKEN_PREFIX)) {
+            jwtToken = jwtToken.substring(Constants.TOKEN_PREFIX.length()).trim();
+        }
+        try {
+            JWT jwt = JWTUtil.parseToken(jwtToken).setSigner(getSigner());
+            if (!jwt.verify()) {
+                return null;
+            }
+            String uuid = (String) jwt.getPayload("uuid");
+            return redisCache.getCacheObject(getTokenKey(uuid));
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     public void setLoginUser(LoginUser loginUser) {

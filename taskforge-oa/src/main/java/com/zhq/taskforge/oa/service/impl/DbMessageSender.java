@@ -1,11 +1,15 @@
 package com.zhq.taskforge.oa.service.impl;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import com.alibaba.fastjson2.JSON;
+import com.zhq.taskforge.common.websocket.RealtimeMessagePush;
 import com.zhq.taskforge.oa.domain.SiteMessage;
 import com.zhq.taskforge.oa.mapper.SiteMessageMapper;
 import com.zhq.taskforge.oa.service.MessageSender;
@@ -18,6 +22,9 @@ public class DbMessageSender implements MessageSender {
 
     @Autowired
     private SiteMessageMapper siteMessageMapper;
+
+    @Autowired(required = false)
+    private RealtimeMessagePush realtimeMessagePush;
 
     @Override
     public void send(Long userId, String title, String content, String bizType, String bizId) {
@@ -43,5 +50,24 @@ public class DbMessageSender implements MessageSender {
         }
         siteMessageMapper.insert(msg);
         log.debug("站内信已写 userId={}, bizType={}, id={}", userId, bizType, msg.getId());
+        pushRealtime(msg);
+    }
+
+    private void pushRealtime(SiteMessage msg) {
+        if (realtimeMessagePush == null || msg.getUserId() == null) {
+            return;
+        }
+        try {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("id", msg.getId());
+            body.put("title", msg.getTitle());
+            body.put("content", msg.getContent());
+            body.put("bizType", msg.getBizType());
+            body.put("bizId", msg.getBizId());
+            body.put("readFlag", msg.getReadFlag());
+            realtimeMessagePush.push(msg.getUserId(), JSON.toJSONString(body));
+        } catch (Exception e) {
+            log.warn("实时推送失败 userId={}: {}", msg.getUserId(), e.getMessage());
+        }
     }
 }
