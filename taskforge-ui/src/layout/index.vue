@@ -17,6 +17,11 @@
     <el-container>
       <el-header class="header">
         <div class="header-right">
+          <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99" class="msg-badge">
+            <el-button circle text @click="msgDrawerOpen = true" title="站内消息">
+              <el-icon :size="20"><Bell /></el-icon>
+            </el-button>
+          </el-badge>
           <el-upload
             :show-file-list="false"
             accept="image/*"
@@ -30,6 +35,7 @@
           <el-button link type="primary" @click="onLogout">退出</el-button>
         </div>
       </el-header>
+      <MessageDrawer v-model="msgDrawerOpen" @changed="onMessagesChanged" />
       <el-main>
         <router-view />
       </el-main>
@@ -38,19 +44,24 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { uploadAvatar } from '@/api/system/profile'
+import { listMyMessage } from '@/api/oa/message'
 import { useUserStore } from '@/stores/user'
 import { usePermissionStore } from '@/stores/permission'
 import SidebarItem from './SidebarItem.vue'
+import MessageDrawer from '@/components/oa/MessageDrawer.vue'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const permissionStore = usePermissionStore()
 const active = computed(() => route.path)
+
+const msgDrawerOpen = ref(false)
+const unreadCount = ref(0)
 
 const displayName = computed(
   () => userStore.nickName || userStore.name || '未拉取用户信息',
@@ -83,7 +94,23 @@ onMounted(async () => {
       // 401 时 request 会跳登录
     }
   }
+  if (userStore.token) {
+    refreshUnread()
+  }
 })
+
+function onMessagesChanged(list) {
+  unreadCount.value = (list || []).filter((m) => m.readFlag === 0).length
+}
+
+async function refreshUnread() {
+  try {
+    const { data: res } = await listMyMessage()
+    onMessagesChanged(res.data || [])
+  } catch {
+    unreadCount.value = 0
+  }
+}
 
 async function handleAvatarUpload(option) {
   const form = new FormData()
@@ -151,6 +178,13 @@ function onLogout() {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.msg-badge {
+  margin-right: 4px;
+  :deep(.el-badge__content) {
+    border: none;
+  }
 }
 
 .avatar {

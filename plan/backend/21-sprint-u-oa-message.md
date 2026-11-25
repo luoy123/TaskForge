@@ -1,6 +1,6 @@
 # Sprint U：消息与企微 / OAuth2
 
-> **状态**：排队（无企业微信也可做「站内消息」半刀）  
+> **状态**：● U0–U4 已实现并联调（2026-11-25）；前端见 [17](../frontend/17-sprint-message.md)  
 > **估算**：站内消息 3～4 人日；企微实连 + OAuth2 再加 5～8 人日  
 > **目标**：对齐 pmhub-oa 的产品能力：任务指派/逾期/待办提醒，审批结果通知；可选企微回调与 OAuth2 客户端。  
 > **前置**：I 逾期 Job、H/P 审批、Q 任务认领。  
@@ -42,16 +42,23 @@
 
 ### U3 企微（可选）
 
-1. 配置项：`wx.cp.enabled`、corpId、secret、agentId。enabled 不是 true 时，企微实现什么都不做。
-2. 新建 `WxMessageSender` 实现同一接口：先落库（调用 U1），enabled 时再 HTTP 发一条文本，内容用 title + content。模板卡片先不做。
-3. 回调 URL 按 pmhub `CallbackController` 做验签。验签失败返回企微要求的错误，不要 500 堆栈。本 Sprint 回调里只打日志。
+1. 配置项：`wx.cp.enabled`、corpId、secret、agentId、token、aesKey。enabled 不是 true 时，`WxMessageSender` 不创建，只剩落库。
+2. 新建 `WxMessageSender`：先落库（调 U1），enabled 时本 Sprint 只打占位日志（模板卡片 / 真实 HTTP 后补）。
+3. 回调 `/oa/wx/callback` 必须走**安全密文模式**（对照 pmhub `WXBizMsgCrypt`）：  
+   - GET：`SHA1(sort(token,timestamp,nonce,echostr))` 验签 → AES 解密 echostr → 校验 corpId → **纯文本**返回明文（不要包 `R`）。  
+   - POST：抽 body 里 `Encrypt`，先验签再解密，本 Sprint 只打日志。  
+   - 验签失败返回错误串，不要 500。完整代码见 [21-sprint-u-code-guide.md](./21-sprint-u-code-guide.md)。
 
 ### U4 OAuth2（可选）
 
-1. 客户端表用 `pmhub_oauth2_client`：clientId、secret、回调地址。
-2. `GET /oauth2/authorize`：已登录则生成一次性 code 放 Redis，5 分钟，重定向到回调地址。
-3. `POST /oauth2/token`：code 换一个本系统 JWT（走现有 TokenService）。code 用过即删。
-4. 不做刷新令牌，不做第三方用户自动开户。
+> **不是企微登录。** 是 TaskForge 当授权服务器，给第三方应用发授权码。完整流程与文件落点见 [21-sprint-u-code-guide.md §U4](./21-sprint-u-code-guide.md)。
+
+1. 客户端表用已有 `pmhub_oauth2_client`，**ALTER 加 `redirect_uri`**；`pmhub_oauth2_agree` 记「用户已同意某 client」。
+2. `GET /oauth2/authorize`（需登录）：校验 client + redirect_uri；未 agree 则先同意；已同意则生成一次性 code 放 Redis（5 分钟），带回调地址。
+3. `POST /oauth2/agree`（需登录）：写入 agree 表。
+4. `POST /oauth2/token`（匿名 + client_secret）：code 换本系统 JWT（`TokenService.createToken`）；code 用过即删。
+5. Security：放行 `/oauth2/token`；authorize/agree 保持登录。
+6. 不做刷新令牌，不做第三方用户自动开户；前端授权页可后置。
 
 ---
 
@@ -68,10 +75,11 @@ project / workflow 只依赖接口，不直接调企微 HTTP。
 
 ## 2. 验收
 
-- [ ] 指派任务产生一条站内消息，列表可已读  
-- [ ] 跑逾期 Job 后，执行人有逾期消息（审批中任务仍跳过改状态）  
-- [ ] 开关关闭时不发企微、不报错  
-- [ ] （若做 U4）登记客户端后能走通一次授权码换登录用户  
+- [x] 指派任务产生一条站内消息，列表可已读  
+- [x] 跑逾期 Job 后，执行人有逾期消息（审批中任务仍跳过改状态）  
+- [x] 开关关闭时不发企微、不报错（`WxMessageSender` ConditionalOnProperty）  
+- [x] 企微回调密文验签 GET/POST（`WxBizMsgCrypt`）  
+- [x] U4：demo 客户端授权码换本系统 JWT，二次 code 失效，JWT 可调 `/getInfo`
 
 ---
 

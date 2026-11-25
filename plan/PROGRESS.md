@@ -6,11 +6,17 @@
 
 ## 正在做
 
-- **下一刀**：后端 Sprint U 消息 / 前端 [17](./frontend/17-sprint-message.md)（或你指定其它 Sprint）。
-- **当前步骤**：T + F14 已验收并提交中。
-- **写到哪**：公共网盘 + 分享链接联调冒烟通过。
+- **下一刀**：前端 [18](./frontend/18-sprint-websocket.md) 或你指定其它 Sprint。
+- **当前步骤**：前端 Sprint 17 站内消息已实现；U + F17 待审查确认后提交。
+- **写到哪**：顶栏铃铛 + `MessageDrawer`；`api/oa/message.js`。
+- **卡住的点**：提交前注意 `application-dev.yml` 企微密钥。
 
 ## 已完成
+
+- **Sprint U 消息 / 企微 / OAuth2**（2026-11-25 联调）：
+  - U1–U2：`MessageSender`、指派 / 逾期 Job / 审批挂点；`/oa/message/my|read`。
+  - U3：`WxBizMsgCrypt` 密文回调；`WxMessageSender` 开关。
+  - U4：`/oauth2/authorize|agree|token|client`；demo 客户端换本系统 JWT。
 
 - **前端 Sprint 14 公共网盘**（2026-11-24 联调通过，对齐后端 T）：
   - `api/public/{file,link}.js`；`views/public/file/index.vue`、`views/public/share/index.vue`。

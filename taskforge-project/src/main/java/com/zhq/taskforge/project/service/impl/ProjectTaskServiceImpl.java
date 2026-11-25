@@ -46,6 +46,8 @@ import com.zhq.taskforge.project.mapper.ProjectTaskMapper;
 import com.zhq.taskforge.project.mapper.ProjectTaskNotifyMapper;
 import com.zhq.taskforge.project.mapper.TaskTypeMapper;
 import com.zhq.taskforge.project.service.IProjectTaskService;
+import com.zhq.taskforge.oa.domain.SiteMessage;
+import com.zhq.taskforge.oa.service.MessageSender;
 
 /**
  * 项目任务（Sprint F / G4）。
@@ -67,6 +69,8 @@ public class ProjectTaskServiceImpl implements IProjectTaskService {
     private ProjectTaskNotifyMapper projectTaskNotifyMapper;
     @Autowired
     private TaskTypeMapper taskTypeMapper;
+    @Autowired
+    private MessageSender messageSender;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -121,6 +125,12 @@ public class ProjectTaskServiceImpl implements IProjectTaskService {
             insertMember(task.getId(), 0, executorId);
             saveLog("invitePartakeTask", task.getId(), req.getProjectId(), req.getTaskName(), "邀请执行人参与任务",
                     executorId);
+            messageSender.send(
+                    executorId,
+                    "任务指派：" + task.getTaskName(),
+                    "你被指派为任务执行人：" + task.getTaskName(),
+                    SiteMessage.BIZ_TASK_ASSIGN,
+                    task.getId());
         }
         return task.getId();
     }

@@ -10,6 +10,11 @@ export function addTask(data) {
   return request.post('/project/task/add', data)
 }
 
+/** POST /project/task/detail  body: { taskId } */
+export function getTaskDetail(data) {
+  return request.post('/project/task/detail', data)
+}
+
 /** POST /project/task/edit */
 export function editTask(data) {
   return request.post('/project/task/edit', data)

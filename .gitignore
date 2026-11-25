@@ -61,3 +61,7 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+
+### local secrets override（企微等，勿提交） ###
+**/application-local.yml
+**/application-local.yaml

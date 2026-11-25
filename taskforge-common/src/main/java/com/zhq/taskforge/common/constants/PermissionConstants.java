@@ -287,4 +287,8 @@ public class PermissionConstants {
     public static final String PUBLIC_LINK_CREATE = "public:link:create";
     public static final String PUBLIC_LINK_DISABLE = "public:link:disable";
 
+    /** 站内消息（Sprint U） */
+    public static final String OA_MESSAGE_LIST = "oa:message:list";
+    public static final String OA_MESSAGE_READ = "oa:message:read";
+
 }

@@ -51,7 +51,10 @@ public class SecurityConfig {
                         "/v3/api-docs/**", "/swagger-ui/**", "/webjars/**",
                         "/favicon.ico", "/captchaImage",
                         "/profile/**",
-                        "/public/link/open").permitAll()
+                        "/public/link/open",
+                        "/oa/wx/callback",
+                        "/oauth2/token",
+                        "/oauth2/client").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();

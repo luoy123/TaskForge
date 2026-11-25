@@ -44,3 +44,13 @@ flowable:
   database-schema-update: true
   idm:
     enabled: false
+
+# 企业微信（占位；本地真值请写到 application-local.yml 并勿提交）
+wx:
+  cp:
+    enabled: false
+    corp-id: "your-corp-id"
+    agent-id: 1000002
+    secret: "your-secret"
+    token: "your-callback-token"
+    aes-key: "your-encoding-aes-key-43-chars!!!!!!!!!!!!!"

@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.zhq.taskforge.common.enums.ProjectTaskStatusEnum;
+import com.zhq.taskforge.oa.domain.SiteMessage;
+import com.zhq.taskforge.oa.service.MessageSender;
 import com.zhq.taskforge.project.domain.ProjectTask;
 import com.zhq.taskforge.project.mapper.ProjectTaskMapper;
 
@@ -30,6 +32,9 @@ public class TaskOverdueJob {
 
     @Autowired
     private ProjectTaskMapper projectTaskMapper;
+
+    @Autowired
+    private MessageSender messageSender;
 
     @Transactional(rollbackFor = Exception.class)
     public void scanOverdue() {
@@ -62,6 +67,17 @@ public class TaskOverdueJob {
                     .in(ProjectTask::getId, batch)
                     .set(ProjectTask::getStatus, ProjectTaskStatusEnum.OVERDUE.getStatus())
                     .set(ProjectTask::getUpdatedTime, now));
+        }
+        for (ProjectTask t : list) {
+            if (t.getUserId() == null) {
+                continue;
+            }
+            messageSender.send(
+                    t.getUserId(),
+                    "任务逾期：" + t.getTaskName(),
+                    "任务已逾期，请尽快处理：" + t.getTaskName(),
+                    SiteMessage.BIZ_TASK_OVERDUE,
+                    t.getId());
         }
         log.info("逾期扫描：已置逾期 {} 条, ids={}", idList.size(), idList);
     }

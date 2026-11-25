@@ -4,11 +4,14 @@ import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zhq.taskforge.common.enums.ProjectStatusEnum;
 import com.zhq.taskforge.common.enums.ProjectTaskStatusEnum;
 import com.zhq.taskforge.common.utils.SecurityUtils;
+import com.zhq.taskforge.oa.domain.SiteMessage;
+import com.zhq.taskforge.oa.service.MessageSender;
 import com.zhq.taskforge.workflow.domain.WfMaterialsScrappedProcess;
 import com.zhq.taskforge.workflow.domain.WfTaskProcess;
 import com.zhq.taskforge.workflow.mapper.WfMaterialsScrappedProcessMapper;
@@ -16,12 +19,15 @@ import com.zhq.taskforge.workflow.mapper.WfTaskProcessMapper;
 import com.zhq.taskforge.workflow.service.impl.MaterialsScrapServiceImpl;
 import com.zhq.taskforge.workflow.service.impl.WfProcessServiceImpl;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * 流程结果回写业务：任务/项目审批 + 物料报废。
  * <p>
  * 通过：流程走到结束事件时调用；驳回 / 取消：实例被删除时调用。
  */
 @Component
+@Slf4j
 public class WfBizStatusSync {
 
     public static final String APPROVED_PASS = "1";
@@ -32,6 +38,9 @@ public class WfBizStatusSync {
 
     @Autowired
     private WfMaterialsScrappedProcessMapper scrapMapper;
+
+    @Autowired
+    private MessageSender messageSender;
 
     public void onApproved(String processInstanceId) {
         if (finishScrap(processInstanceId, true)) {
@@ -46,6 +55,7 @@ public class WfBizStatusSync {
         } else if (WfProcessServiceImpl.TYPE_PROJECT.equals(process.getType())) {
             wfTaskProcessMapper.upateProjectStatus(process.getExtraId(), ProjectStatusEnum.DOING.getStatus());
         }
+        notifyInitiator(process, processInstanceId, true);
     }
 
     public void onRejected(String processInstanceId) {
@@ -56,6 +66,30 @@ public class WfBizStatusSync {
         if (process != null && WfProcessServiceImpl.TYPE_TASK.equals(process.getType())) {
             wfTaskProcessMapper.updateTaskStatus(process.getExtraId(), ProjectTaskStatusEnum.NO_STARTED.getStatus());
         }
+        if (process != null) {
+            notifyInitiator(process, processInstanceId, false);
+        }
+    }
+
+    /**
+     * 给发起人发站内信。createdBy 存的是 userId 字符串。
+     */
+    private void notifyInitiator(WfTaskProcess process, String processInstanceId, boolean passed) {
+        if (process == null || !StringUtils.hasText(process.getCreatedBy())) {
+            return;
+        }
+        Long uid;
+        try {
+            uid = Long.parseLong(process.getCreatedBy());
+        } catch (NumberFormatException e) {
+            log.warn("审批消息跳过：createdBy 不是 userId, value={}", process.getCreatedBy());
+            return;
+        }
+        String biz = passed ? SiteMessage.BIZ_APPROVE_PASS : SiteMessage.BIZ_APPROVE_REJECT;
+        String title = passed ? "审批通过" : "审批驳回";
+        String content = title + "，业务类型=" + process.getType() + "，业务id=" + process.getExtraId();
+        String bizId = StringUtils.hasText(processInstanceId) ? processInstanceId : process.getExtraId();
+        messageSender.send(uid, title, content, biz, bizId);
     }
 
     /**

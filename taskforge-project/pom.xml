@@ -32,6 +32,10 @@
             <groupId>com.zhq</groupId>
             <artifactId>taskforge-common</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.zhq</groupId>
+            <artifactId>taskforge-oa</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

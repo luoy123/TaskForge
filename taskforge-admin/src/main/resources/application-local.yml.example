@@ -1,0 +1,11 @@
+# 复制为同目录 application-local.yml 后填写（已 gitignore，不会进仓库）
+# 会与 application-dev.yml 合并覆盖 wx.cp 等项
+
+wx:
+  cp:
+    enabled: true
+    corp-id: "ww...."
+    agent-id: 1000002
+    secret: "...."
+    token: "...."
+    aes-key: "....43-char EncodingAESKey...."
