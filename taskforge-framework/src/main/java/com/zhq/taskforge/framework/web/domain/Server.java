@@ -85,18 +85,14 @@ public class Server {
         cpu.setWait(iowait);
         cpu.setUsed(user);
         cpu.setFree(idle);
-        // ========== 【学员填写 N1-①】结束 ==========
     }
 
     private void setMemInfo(GlobalMemory memory) {
-        // 总内存、可用内存从 memory 取；已用 = 总 - 可用。传字节，Mem 的 getter 会换算成 GB
-       //1.获取物理总内存
-       long totalMemory =   memory.getTotal();
-       //2.获取物理可用内存
-       long availableMemory = memory.getAvailable();
-       mem.setTotal(totalMemory);
-       mem.setUsed(totalMemory - availableMemory);
-       mem.setFree(availableMemory);
+        long totalMemory = memory.getTotal();
+        long availableMemory = memory.getAvailable();
+        mem.setTotal(totalMemory);
+        mem.setUsed(totalMemory - availableMemory);
+        mem.setFree(availableMemory);
     }
 
     private void setSysInfo() {
@@ -109,52 +105,40 @@ public class Server {
     }
 
     private void setJvmInfo() {
-        // ========== 【学员填写 N1-③】开始 ==========
-        // total / max / free 从 Runtime.getRuntime() 取（字节）
-        // version / home 从 System.getProperties() 取：java.version、java.home
         long totalMemory = Runtime.getRuntime().totalMemory();
         long maxMemory = Runtime.getRuntime().maxMemory();
         long freeMemory = Runtime.getRuntime().freeMemory();
         Properties props = System.getProperties();
 
-        //2.设置属性
         jvm.setTotal(totalMemory);
         jvm.setMax(maxMemory);
         jvm.setFree(freeMemory);
         jvm.setVersion(props.getProperty("java.version"));
         jvm.setHome(props.getProperty("java.home"));
-        // ========== 【学员填写 N1-③】结束 ==========
     }
 
     private void setSysFiles(OperatingSystem os) {
-        // ========== 【学员填写 N1-④】开始 ==========
         List<OSFileStore> fileStores = os.getFileSystem().getFileStores();
         for (OSFileStore fileStore : fileStores) {
-          long free = fileStore.getUsableSpace();
-          long total =  fileStore.getTotalSpace();
-          long used = total - free;
+            long free = fileStore.getUsableSpace();
+            long total = fileStore.getTotalSpace();
+            long used = total - free;
 
-          //2.设置属性
-          SysFile sysFile = new SysFile();
-          sysFile.setFree(convertFileSize(free));
-          sysFile.setTotal(convertFileSize(total));
-          sysFile.setUsed(convertFileSize(used));
-          sysFile.setDirName(fileStore.getMount());
-          sysFile.setSysTypeName(fileStore.getType());
-          sysFile.setTypeName(fileStore.getName());
-          
+            SysFile sysFile = new SysFile();
+            sysFile.setFree(convertFileSize(free));
+            sysFile.setTotal(convertFileSize(total));
+            sysFile.setUsed(convertFileSize(used));
+            sysFile.setDirName(fileStore.getMount());
+            sysFile.setSysTypeName(fileStore.getType());
+            sysFile.setTypeName(fileStore.getName());
 
-          //防止除于0的校验。
-          if(total > 0){
-            sysFile.setUsage(NumberUtil.round((double)used / total * 100, 2).doubleValue());
-          }else{
-            sysFile.setUsage(0.0);
-          }
-          sysFiles.add(sysFile);
-
+            if (total > 0) {
+                sysFile.setUsage(NumberUtil.round((double) used / total * 100, 2).doubleValue());
+            } else {
+                sysFile.setUsage(0.0);
+            }
+            sysFiles.add(sysFile);
         }
-
-        // ========== 【学员填写 N1-④】结束 ==========
     }
 
     /** 字节转成带单位的字符串 */

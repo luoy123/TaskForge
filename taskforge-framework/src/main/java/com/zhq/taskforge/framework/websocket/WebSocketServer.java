@@ -24,7 +24,7 @@ import jakarta.websocket.server.ServerEndpoint;
 /**
  * 端点：/websocket/message?token=JWT
  * <p>
- * 对照 pmhub WebSocketServer；差异：握手验 JWT、按 userId 入表。
+ * WebSocket 服务端点：握手阶段校验 JWT 并按 userId 维护在线会话。
  * {@code @Component} 让 ServerEndpointExporter 能扫到并注册路径。
  */
 @Component

@@ -15,7 +15,7 @@ import com.zhq.taskforge.project.domain.vo.task.TaskResVO;
 import com.zhq.taskforge.project.domain.vo.task.TaskStatusStatsVO;
 
 /**
- * 项目任务（Sprint F / G4）。
+ * 项目任务服务接口。
  */
 public interface IProjectTaskService {
 

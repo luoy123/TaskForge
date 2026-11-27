@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
- * 定时任务执行日志（对齐 pmhub SysJobLogController）
+ * 定时任务执行日志接口
  */
 @RestController
 @RequestMapping("/monitor/jobLog")

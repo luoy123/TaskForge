@@ -147,7 +147,7 @@ public class ProjectServiceImpl implements IProjectService {
     }
 
     /**
-     * 写项目动态日志。operateType 对齐 pmhub：create / inviteMember / …
+     * 写项目动态日志（operateType：create / inviteMember 等）
      */
     private void saveLog(String operateType, String projectId, Long toUserId) {
         ProjectLog log = new ProjectLog();

@@ -412,7 +412,7 @@ async function handleClaim(row) {
   getList()
 }
 
-/** 【学员填写 F04-6】exportTasks({ taskIds }) → saveBlobResponse */
+/** exportTasks({ taskIds }) → saveBlobResponse */
 async function handleExportSelected() {
   if (!selectedIds.value.length) {
     ElMessage.warning('请先勾选任务')
@@ -427,7 +427,7 @@ async function handleExportSelected() {
   }
 }
 
-/** 【学员填写 F04-6】exportAllTasks() */
+/** exportAllTasks() */
 async function handleExportAll() {
   try {
     const response = await exportAllTasks()
@@ -438,7 +438,7 @@ async function handleExportAll() {
   }
 }
 
-/** 【学员填写 F04-6】FormData + importTasks；成功后刷新列表 */
+/** FormData + importTasks；成功后刷新列表 */
 async function handleImport(option) {
   const formData = new FormData()
   formData.append('file', option.file)

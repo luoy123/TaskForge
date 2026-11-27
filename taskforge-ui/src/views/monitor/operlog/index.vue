@@ -148,7 +148,7 @@ function resetQuery() {
   handleQuery()
 }
 
-/** ========== 【学员填写 F07】操作日志列表 ========== */
+/** 操作日志列表 */
 async function getList() {
   loading.value = true
   try {
@@ -173,7 +173,7 @@ async function openDetail(row) {
   detailVisible.value = true
 }
 
-/** ========== 【学员填写 F07】删除 ========== */
+/** 删除 */
 async function handleDelete(row) {
   const ids = row ? [row.operId] : selectedIds.value
   if (!ids.length) {
@@ -186,7 +186,7 @@ async function handleDelete(row) {
   await getList()
 }
 
-/** ========== 【学员填写 F07】清空 ========== */
+/** 清空 */
 async function handleClean() {
   await ElMessageBox.confirm('确认清空全部操作日志？此操作不可恢复', '提示', { type: 'warning' })
   await cleanOperlog()

@@ -182,7 +182,7 @@ const workTotal = ref(0)
 const totalWorkTime = ref(0)
 const workQuery = reactive({ pageNum: 1, pageSize: 10 })
 
-/** 【学员填写 F04-7】listTaskLog({ taskId, logType? }) */
+/** listTaskLog({ taskId, logType? }) */
 async function loadLogs() {
   if (!props.taskId) {
     logs.value = []
@@ -199,7 +199,7 @@ async function loadLogs() {
   }
 }
 
-/** 【学员填写 F04-7】addComment({ taskId, comment, projectId }) */
+/** addComment({ taskId, comment, projectId }) */
 async function submitComment() {
   const text = comment.value.trim()
   if (!text) return
@@ -218,7 +218,7 @@ async function submitComment() {
   }
 }
 
-/** 【学员填写 F04-7】listChildTask({ taskId }) */
+/** listChildTask({ taskId }) */
 async function loadChildren() {
   if (!props.taskId) {
     children.value = []
@@ -233,7 +233,7 @@ async function loadChildren() {
   }
 }
 
-/** 【学员填写 F04-7】addChildTask：父任务用 taskId（后端会转成 taskPid） */
+/** addChildTask：父任务用 taskId（后端会转成 taskPid） */
 async function submitChild() {
   const name = childName.value.trim()
   if (!name) return

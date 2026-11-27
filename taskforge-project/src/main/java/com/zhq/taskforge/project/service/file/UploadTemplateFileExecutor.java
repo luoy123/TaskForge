@@ -25,7 +25,7 @@ import com.zhq.taskforge.project.mapper.ProjectTaskMapper;
 /**
  * 模板上传。Bean 名必须与 UploadTypeEnum.TEMPLATE 一致。
  * <p>
- * 入参 id = 任务 id（对齐 pmhub）；type 列存 template。
+ * 任务模板附件上传执行器（入参 id 为任务 ID，type 列存 template）。
  */
 @Service("uploadTemplateFileExecutor")
 public class UploadTemplateFileExecutor extends UploadAbstractExecutor {

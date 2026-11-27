@@ -11,7 +11,7 @@ import com.zhq.taskforge.generator.domain.GenTable;
 import com.zhq.taskforge.generator.domain.GenTableColumn;
 
 /**
- * 模板处理工具类（对照 pmhub VelocityUtils；只支持单表 crud）。
+ * Velocity 模板渲染工具类（支持单表 CRUD 代码生成）。
  */
 public class VelocityUtils {
 

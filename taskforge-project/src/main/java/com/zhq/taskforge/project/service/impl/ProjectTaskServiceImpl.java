@@ -50,7 +50,7 @@ import com.zhq.taskforge.oa.domain.SiteMessage;
 import com.zhq.taskforge.oa.service.MessageSender;
 
 /**
- * 项目任务（Sprint F / G4）。
+ * 项目任务服务实现。
  */
 @Service
 public class ProjectTaskServiceImpl implements IProjectTaskService {

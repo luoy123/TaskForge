@@ -10,16 +10,9 @@ const service = axios.create({
 service.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('Admin-Token')
-    // ========== 【学员填写 ①】有 token 时带上请求头 ==========
-    // 后端 JwtFilter 要：Authorization: Bearer <token>
-    // 提示：if (token) { config.headers.Authorization = `Bearer ${token}` }
-    //
-    // 在下面写（大约 2～3 行）：
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
-
-    // ========== 填写结束 ==========
     return config
   },
   (error) => Promise.reject(error),

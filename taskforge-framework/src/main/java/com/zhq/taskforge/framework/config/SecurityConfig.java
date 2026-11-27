@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 // 允许同域 iframe（系统接口页嵌 Knife4j）；默认 DENY 会导致空白
                 .headers(h -> h.frameOptions(f -> f.sameOrigin()))
-                // JWT 无状态：对照 pmhub；若开 session，浏览器 JSESSIONID 会和 Token 抢 SecurityContext，出现「刚 getInfo 成功、下一个接口 401」
+                // JWT 无状态认证：禁用 Session，避免 JSESSIONID 与 Token 冲突导致 SecurityContext 异常
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
                 .logout(logout -> logout.logoutSuccessHandler(logoutSuccessHandler))

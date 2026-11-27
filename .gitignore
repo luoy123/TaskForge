@@ -39,11 +39,15 @@ AGENTS.md
 
 ### IDE / tool artifacts ###
 .specstory/
+.cursor/
 .cursorindexingignore
 .codegraph/
 .lithe/
 .mybatis/
 .playwright-mcp/
+
+### local plans / study notes ###
+plan/
 
 ### local scratch / unrelated files ###
 scratch/

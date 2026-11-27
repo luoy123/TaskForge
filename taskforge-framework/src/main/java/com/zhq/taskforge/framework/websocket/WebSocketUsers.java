@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import jakarta.websocket.Session;
 
 /**
- * 在线 WebSocket 会话。key = userId（对照 pmhub 用 sessionId，这里按计划改掉）。
+ * 在线 WebSocket 会话管理器（按 userId 索引会话）。
  */
 public final class WebSocketUsers {
 

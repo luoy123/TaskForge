@@ -10,7 +10,7 @@ import javax.crypto.spec.SecretKeySpec;
 import com.zhq.taskforge.oa.exception.AesException;
 
 /**
- * 企业微信消息加解密（对照 pmhub WXBizMsgCrypt，Boot3 用 jakarta 无关，纯 JDK）。
+ * 企业微信回调消息加解密工具（基于纯 JDK 实现）。
  * <p>
  * URL 验证：SHA1(sort(token,timestamp,nonce,echostr)) → AES 解密 echostr → 校验 corpId → 返回明文。
  */

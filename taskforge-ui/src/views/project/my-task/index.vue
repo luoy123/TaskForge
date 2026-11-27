@@ -67,7 +67,7 @@ function goProjectTasks(row) {
   router.push({ path: '/project/task', query: { projectId: row.projectId } })
 }
 
-/** 【学员填写 F04-7】queryMyTaskList({ type, pageNum, pageSize }) */
+/** queryMyTaskList({ type, pageNum, pageSize }) */
 async function getList() {
   loading.value = true
   try {

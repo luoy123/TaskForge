@@ -5,7 +5,7 @@ import java.util.Arrays;
 
 import com.zhq.taskforge.oa.exception.AesException;
 
-/** 企微消息签名 SHA1（对照 pmhub SHA1）。 */
+/** 企业微信消息 SHA1 签名工具。 */
 final class SHA1 {
 
     private SHA1() {

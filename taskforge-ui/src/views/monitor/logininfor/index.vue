@@ -103,7 +103,7 @@ function resetQuery() {
   handleQuery()
 }
 
-/** ========== 【学员填写 F07】登录日志列表 ========== */
+/** 登录日志列表 */
 async function getList() {
   loading.value = true
   try {
@@ -122,7 +122,7 @@ async function getList() {
   }
 }
 
-/** ========== 【学员填写 F07】删除选中 / 单行 ========== */
+/** 删除选中 / 单行 */
 async function handleDelete(row) {
   const ids = row ? [row.infoId] : selectedIds.value
   if (!ids.length) {
@@ -135,7 +135,7 @@ async function handleDelete(row) {
   await getList()
 }
 
-/** ========== 【学员填写 F07】清空 ========== */
+/** 清空 */
 async function handleClean() {
   await ElMessageBox.confirm('确认清空全部登录日志？此操作不可恢复', '提示', { type: 'warning' })
   await cleanLogininfor()

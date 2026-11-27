@@ -22,7 +22,7 @@ import com.zhq.taskforge.workflow.service.IWfDeployFormService;
 /**
  * 部署表单快照。
  * <p>
- * 对照 pmhub：{@code WfDeployFormServiceImpl#saveInternalDeployForm}。
+ * 流程部署与表单快照关联服务实现。
  */
 @Service
 public class WfDeployFormServiceImpl implements IWfDeployFormService {

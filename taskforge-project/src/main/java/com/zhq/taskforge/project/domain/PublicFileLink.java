@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.Data;
 
-/** 分享链接，表 pmhub_public_file_link（Sprint T 补了 token/expire/status） */
+/** 公共文件外链分享实体（表 pmhub_public_file_link） */
 @Data
 @TableName("pmhub_public_file_link")
 public class PublicFileLink implements Serializable {

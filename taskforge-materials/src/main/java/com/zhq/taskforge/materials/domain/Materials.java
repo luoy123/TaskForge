@@ -13,7 +13,7 @@ import lombok.Data;
 /**
  * 物料明细，表 pmhub_materials。
  * <p>
- * baseStorehouseCount：表注释为「期初库存」；Sprint R 报废审批通过时按该字段扣减（当当前库存用）。
+ * baseStorehouseCount：库存数量字段，物料报废审批通过时按该字段扣减。
  */
 @Data
 @TableName("pmhub_materials")

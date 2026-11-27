@@ -10,7 +10,7 @@
     </parent>
     <artifactId>taskforge-materials</artifactId>
     <name>taskforge-materials</name>
-    <description>Materials master data (Sprint R)</description>
+    <description>Materials master data and scrap approval</description>
     <dependencies>
         <dependency>
             <groupId>com.baomidou</groupId>

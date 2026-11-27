@@ -157,7 +157,7 @@ function resetQuery() {
   getList()
 }
 
-/** ========== 【学员填写 M-C】拉取菜单树 ==========
+/** 拉取菜单树
  * listMenu(query) → res.data 是扁平数组
  * tableData.value = buildTree(res.data || [], 'menuId', 'parentId')
  */
@@ -172,7 +172,7 @@ async function getList() {
   }
 }
 
-/** ========== 【学员填写 M-D】新增/编辑 ========== */
+/** 新增/编辑 */
 async function submitForm() {
   await formRef.value.validate()
   submitLoading.value = true
@@ -190,7 +190,7 @@ async function submitForm() {
   }
 }
 
-/** ========== 【学员填写 M-E】删除 ========== */
+/** 删除 */
 async function handleDelete(row) {
   // TODO M-E
   await ElMessageBox.confirm('确定删除该菜单吗？','提示',{type: 'warning'})

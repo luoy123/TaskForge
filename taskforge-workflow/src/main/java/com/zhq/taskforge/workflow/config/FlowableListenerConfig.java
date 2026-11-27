@@ -11,7 +11,7 @@ import com.zhq.taskforge.workflow.listener.GlobalTaskAssignedListener;
 import jakarta.annotation.PostConstruct;
 
 /**
- * 注册 Flowable 全局事件监听（对照 pmhub FlowableListenerConfig）。
+ * 注册 Flowable 全局事件监听器。
  */
 @Configuration
 public class FlowableListenerConfig {

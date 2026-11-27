@@ -1,7 +1,7 @@
 package com.zhq.taskforge.generator.constant;
 
 /**
- * 代码生成通用常量（对照 pmhub-common GenConstants）。
+ * 代码生成通用常量。
  */
 public class GenConstants {
 

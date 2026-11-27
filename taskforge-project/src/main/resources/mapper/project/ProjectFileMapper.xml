@@ -15,7 +15,7 @@
     </update>
 
     <!--
-      列表筛选（对照 pmhub，简化）：
+      列表筛选：
       - type 为空：project_id = id，且 type in ('project','task')
       - type = project|task|template：pt_id = id 且 type = 该值
       - 只查 deleted = 0

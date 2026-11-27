@@ -10,7 +10,7 @@
     </parent>
     <artifactId>taskforge-oa</artifactId>
     <name>taskforge-oa</name>
-    <description>Site message / WeCom callback (Sprint U)</description>
+    <description>Site message, WeCom integration, and async Outbox delivery</description>
     <dependencies>
         <dependency>
             <groupId>com.baomidou</groupId>

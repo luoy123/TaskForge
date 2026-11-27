@@ -251,7 +251,7 @@ function resetQuery() {
   handleQuery()
 }
 
-/** ========== 【学员填写 F07】字典类型列表 ========== */
+/** 字典类型列表 */
 async function getList() {
   loading.value = true
   try {
@@ -303,7 +303,7 @@ function openDataDrawer(row) {
   loadDataList()
 }
 
-/** ========== 【学员填写 F07】字典数据列表（按 dictType） ========== */
+/** 字典数据列表（按 dictType） */
 async function loadDataList() {
   dataLoading.value = true
   try {

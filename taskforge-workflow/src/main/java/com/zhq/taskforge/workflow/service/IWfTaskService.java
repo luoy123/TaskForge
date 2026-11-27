@@ -22,7 +22,7 @@ public interface IWfTaskService {
     void reject(WfTaskBo taskBo);
 
     /**
-     * 若首节点为发起人，则自动 complete（对照 pmhub startFirstTask）。
+     * 若首节点为发起人，则自动完成首节点任务。
      */
     void startFirstTask(String processInstanceId, Map<String, Object> variables);
 

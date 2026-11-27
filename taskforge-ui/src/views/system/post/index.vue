@@ -154,7 +154,7 @@ function resetQuery() {
   handleQuery()
 }
 
-/** ========== 【学员填写 F07】拉取列表 ==========
+/** 拉取列表
  * listPost(query) → res.data.records / total
  * 空字符串不要带给后端（status='' 会被当成精确匹配）
  */
@@ -176,7 +176,7 @@ async function getList() {
   }
 }
 
-/** ========== 【学员填写 F07】新增/编辑 ========== */
+/** 新增/编辑 */
 async function submitForm() {
   await formRef.value.validate()
   submitLoading.value = true
@@ -195,7 +195,7 @@ async function submitForm() {
   }
 }
 
-/** ========== 【学员填写 F07】删除 ========== */
+/** 删除 */
 async function handleDelete(row) {
   await ElMessageBox.confirm(`确认删除岗位「${row.postName}」？`, '提示', { type: 'warning' })
   await delPost(row.postId)

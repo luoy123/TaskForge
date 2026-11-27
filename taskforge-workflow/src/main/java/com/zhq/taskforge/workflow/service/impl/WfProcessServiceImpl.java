@@ -31,12 +31,7 @@ import com.zhq.taskforge.workflow.service.IWfProcessService;
 import com.zhq.taskforge.workflow.service.IWfTaskService;
 
 /**
- * 流程部署 / 启动。
- * <p>
- * 已实现：内置 BPMN 部署、按 key 查定义（H1/H2 基础）。
- * 留给你：startProcess / todoList / finishedList / startTaskApprove /
- * startProjectApprove。
- * 对照 pmhub：{@code WfProcessServiceImpl#startProcess}、{@code #startTaskProcess}。
+ * 流程部署与流程实例启动服务。
  */
 @Service
 public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProcessService {
@@ -90,13 +85,6 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String startProcess(WfStartProcessBo bo) {
-        // TODO(H3): 对照 pmhub WfProcessServiceImpl#startProcess
-        // 1. 校验 processKey / 流程定义存在且未挂起
-        // 2. identityService.setAuthenticatedUserId(当前用户 id 字符串)
-        // 3. variables 放入 initiator
-        // 4. runtimeService.startProcessInstanceByKey(key, businessKey, variables)
-        // 5. 可选：调用 IWfTaskService.startFirstTask 自动完成发起人节点
-        // 6. return processInstance.getId()
         String key = bo.getProcessKey();
         if (key == null) {
             key = TASK_APPROVE_KEY;
@@ -195,7 +183,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String startProjectApprove(String projectId, String approver) {
-        // TODO(H4 后置): 与 startTaskApprove 同构，type=project
+        // 项目审批流程与任务审批同构（type = project）
         // 1. 参数校验（任务实体是否存在：MVP 先不校验，避免依赖 project）
         if (projectId == null || projectId.isBlank() || approver == null || approver.isBlank()) {
             throw new ServiceException("projectId 或 approver 不能为空");

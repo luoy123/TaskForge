@@ -26,7 +26,7 @@ public interface IWfProcessService {
     String startProcess(WfStartProcessBo bo);
 
     /**
-     * 启动「任务审批」并写 pmhub_project_task_process（H4 核心，留给你实现）。
+     * 启动任务审批并记录关联审批单（pmhub_project_task_process）。
      *
      * @param taskId   项目任务 id
      * @param approver 审批人用户 id 字符串

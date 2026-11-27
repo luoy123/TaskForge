@@ -13,12 +13,8 @@
           and pt.deleted = 0
           and pt.close_time is not null
           and pt.status != #{finishedStatus}
-          <!-- 【学员填写①】距截止天数 = 项目的 notify_day；用 DATEDIFF(截止时间, CURDATE()) -->
-          <!-- 这里使用now也行，但是这里的CURDATE()是mysql服务器的今天 -->
           and DATEDIFF(pt.close_time, CURDATE()) = p.notify_day
-          <!-- 【学员填写②】去重：not exists (select 1 from pmhub_project_task_notify n
-               where n.task_id = ... and n.close_time = ... and n.overdue = 0) -->
-               <!-- 去重主要是为了：避免同一个任务在同一天被通知多次 -->
+          <!-- 去重：避免同一任务在同一截止时间重复触发提醒 -->
           and not exists(
             select 1 from pmhub_project_task_notify n
             where n.task_id = pt.id

@@ -362,7 +362,7 @@ async function handleDelete(row) {
   getList()
 }
 
-/** 【学员填写 F04-3】二次确认后调 archiveProject({ projectId }) */
+/** 二次确认后调 archiveProject({ projectId }) */
 async function handleArchive(row) {
   await ElMessageBox.confirm(`确定归档「${row.projectName}」吗？`, '提示', { type: 'warning' })
   await archiveProject({ projectId: row.projectId })
@@ -370,14 +370,14 @@ async function handleArchive(row) {
   getList()
 }
 
-/** 【学员填写 F04-3】collectProject({ projectId }) */
+/** collectProject({ projectId }) */
 async function handleCollect(row) {
   await collectProject({ projectId: row.projectId })
   ElMessage.success('已收藏')
   getList()
 }
 
-/** 【学员填写 F04-3】cancelCollectProject({ projectId }) */
+/** cancelCollectProject({ projectId }) */
 async function handleCancelCollect(row) {
   await cancelCollectProject({ projectId: row.projectId })
   ElMessage.success('已取消收藏')

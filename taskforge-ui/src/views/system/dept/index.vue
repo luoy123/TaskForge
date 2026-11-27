@@ -133,7 +133,7 @@ function resetQuery() {
   getList()
 }
 
-/** ========== 【学员填写 D-C】拉取部门树 ==========
+/** 拉取部门树
  * listDept(query) → res.data 已是带 children 的树，直接赋 tableData
  * 无分页
  */
@@ -148,7 +148,7 @@ async function getList() {
   }
 }
 
-/** ========== 【学员填写 D-D】新增/编辑 ========== */
+/** 新增/编辑 */
 async function submitForm() {
   // TODO D-D
   await formRef.value.validate()
@@ -167,7 +167,7 @@ async function submitForm() {
   }
 }
 
-/** ========== 【学员填写 D-E】删除 ========== */
+/** 删除 */
 async function handleDelete(row) {
   // TODO D-E
   await ElMessageBox.confirm('确定删除该部门吗？','提示',{type: 'warning'})

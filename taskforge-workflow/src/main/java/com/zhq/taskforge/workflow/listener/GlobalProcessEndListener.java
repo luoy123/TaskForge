@@ -10,7 +10,7 @@ import com.zhq.taskforge.workflow.support.WfBizStatusSync;
 /**
  * 流程走到结束事件时回写业务。驳回 / 取消是删除实例，不会进这里。
  * <p>
- * 对照 pmhub：{@code GlobalProcessEndListener}。
+ * 流程实例结束全局事件监听器。
  */
 @Component
 public class GlobalProcessEndListener extends AbstractFlowableEngineEventListener {

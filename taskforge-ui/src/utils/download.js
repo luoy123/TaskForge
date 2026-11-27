@@ -13,7 +13,6 @@ export function downloadBlob(blob, filename) {
 
 /**
  * axios blob 响应：若 Content-Type 是 json，当作业务错误抛出。
- * 【学员填写】可在此完善错误 JSON 解析。
  */
 export async function saveBlobResponse(response, filename) {
   const blob = response.data

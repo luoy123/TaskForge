@@ -1,29 +1,35 @@
-# 复制为同目录 application-local.yml 后填写（已 gitignore，不会进仓库）
-# 会与 application-dev.yml 合并覆盖 wx.cp 等项
+# 复制为同目录 application-local.yml 后填写（已加入 .gitignore，不会提交到仓库）
+# 会自动覆盖 application-dev.yml 中的数据库、Redis、RocketMQ 与企业微信等本地配置
+
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/taskforge?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: "your-mysql-password"
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password: "your-redis-password"
+
+taskforge:
+  profile: ./data/uploadPath
+  rocketmq:
+    enabled: false
+    name-server: 127.0.0.1:9876
+    topic: TF_SITE_MESSAGE
+    tag: site_message
 
 wx:
   cp:
-    enabled: true
+    enabled: false
     corp-id: "ww...."
     agent-id: 1000002
     secret: "...."
     token: "...."
     aes-key: "....43-char EncodingAESKey...."
-    # 找不到映射时的兜底接收人（企微成员 userid）
-    default-touser: "ZhangSan"
-    # TaskForge userId → 企微 userid（优先于 default-touser）
+    # 找不到用户映射时的兜底接收人（企业微信成员 userid）
+    default-touser: "UserId"
+    # TaskForge userId → 企业微信 userid（优先于 default-touser）
     # user-mapping:
-    #   1: "ZhangSan"
-
-# Sprint W：RocketMQ（服务器部署见 plan/backend/23-sprint-w-rocketmq-server.md）
-# taskforge:
-#   rocketmq:
-#     enabled: true
-#     name-server: 192.168.5.16:9876
-#     topic: TF_SITE_MESSAGE
-#     tag: site_message
-
-taskforge:
-  rocketmq:
-    enabled: true
-    name-server: 127.0.0.1:9876
+    #   1: "UserId"

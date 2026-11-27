@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
- * 定时任务管理（对齐 pmhub SysJobController；返回体用本仓库 R）
+ * 定时任务管理接口
  */
 @RestController
 @RequestMapping("/monitor/job")

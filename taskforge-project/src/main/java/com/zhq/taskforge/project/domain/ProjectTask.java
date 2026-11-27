@@ -56,7 +56,7 @@ public class ProjectTask implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
 
-    /** 截止时间（逾期判定 / 对齐 pmhub closeTime） */
+    /** 截止时间（用于逾期判定与到期提醒） */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime closeTime;
 

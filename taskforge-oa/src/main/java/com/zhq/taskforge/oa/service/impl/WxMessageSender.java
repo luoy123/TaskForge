@@ -13,7 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * 企微推送：先落库，再调 message/send 文本消息。
- * Sprint W 后不再 @Primary（业务入口是 QueueMessageSender）；可由直调或 DbMessageSender 旁路触发。
+ * 企业微信消息发送实现（业务主入口为 QueueMessageSender，由消费者或旁路通道触发）。
  */
 @Service
 @ConditionalOnProperty(prefix = "wx.cp", name = "enabled", havingValue = "true")

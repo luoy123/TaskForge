@@ -69,7 +69,7 @@ const cards = computed(() => [
   { key: 'overdue', label: '逾期任务', value: stats.value.overdueTaskNum ?? 0, icon: 'Warning', tone: 'orange' },
 ])
 
-/** 【学员填写 F04-8】projectStatistics() → 四个数字 */
+/** projectStatistics() → 四个数字 */
 async function loadStats() {
   try {
     const { data: res } = await projectStatistics()

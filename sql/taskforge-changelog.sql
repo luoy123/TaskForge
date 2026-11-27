@@ -11,10 +11,10 @@
 --   3. 尽量写成可重复执行（WHERE NOT EXISTS / INSERT ... SELECT）。
 --   4. 基线全量脚本仍用 pmhub_20240305.sql / quartz.sql，勿往里塞临时补丁。
 --
--- 库名：默认 `laigeoffer-pmhub`（与本地 application-dev.yml 一致）
+-- 库名：默认 `taskforge`（与 application-dev.yml 一致）
 -- =============================================================================
 
-USE `laigeoffer-pmhub`;
+USE `taskforge`;
 
 -- -----------------------------------------------------------------------------
 -- 2026-09-04 | Sprint E4 | 补齐「取消项目归档」菜单权限

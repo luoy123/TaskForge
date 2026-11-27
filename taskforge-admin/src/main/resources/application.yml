@@ -3,7 +3,7 @@ spring:
     # local 排在 dev 后面，覆盖 application-dev.yml（文件不存在时自动忽略）
     active: dev,local
 
-# 代码生成（对照 pmhub-generator generator.yml）
+# 代码生成默认配置
 gen:
   author: zhq
   packageName: com.zhq.taskforge.system

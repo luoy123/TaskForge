@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 /**
- * 待办 / 已办任务展示（对照 pmhub WfTaskVo，MVP 精简字段）。
+ * 待办 / 已办流程任务视图对象。
  */
 @Data
 public class WfTaskVo {

@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.Data;
 
-/** 文档记录，表 pmhub_document_data（Sprint S 补了 project_id/content/file_id/deleted） */
+/** 文档记录实体（表 pmhub_document_data） */
 @Data
 @TableName("pmhub_document_data")
 public class DocumentData implements Serializable {

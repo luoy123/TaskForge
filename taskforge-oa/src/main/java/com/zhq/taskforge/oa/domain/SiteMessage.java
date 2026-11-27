@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 /**
- * 站内信。表 pmhub_task_message_deal（Sprint U 补列）。
+ * 站内信实体（表 pmhub_task_message_deal）。
  */
 @Data
 @TableName("pmhub_task_message_deal")

@@ -24,7 +24,7 @@ import com.zhq.taskforge.workflow.service.IWfCopyService;
 /**
  * 流程抄送。
  * <p>
- * 对照 pmhub：{@code WfCopyServiceImpl#makeCopy / #selectPageList}。
+ * 流程抄送记录服务实现。
  */
 @Service
 public class WfCopyServiceImpl extends FlowServiceFactory implements IWfCopyService {

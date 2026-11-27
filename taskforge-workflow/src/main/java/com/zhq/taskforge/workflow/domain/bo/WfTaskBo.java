@@ -6,7 +6,7 @@ import java.util.Map;
 import lombok.Data;
 
 /**
- * 办理任务入参（对照 pmhub WfTaskBo，字段可按需再扩）。
+ * 流程任务办理入参。
  */
 @Data
 public class WfTaskBo {

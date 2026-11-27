@@ -32,7 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * 代码生成（对照 pmhub GenController；只做 zip 下载，不写本地路径）
+ * 代码生成接口（支持在线预览与 ZIP 打包下载）
  */
 @RestController
 @RequestMapping("/tool/gen")

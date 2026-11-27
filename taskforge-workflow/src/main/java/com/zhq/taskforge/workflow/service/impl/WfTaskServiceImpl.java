@@ -26,7 +26,7 @@ import com.zhq.taskforge.workflow.support.WfBizStatusSync;
 /**
  * 用户任务办理。
  * <p>
- * 对照 pmhub：{@code WfTaskServiceImpl#complete / #claim / #transferTask / #delegateTask}。
+ * 流程任务办理、签收、转办与委派服务实现。
  */
 @Service
 public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskService {

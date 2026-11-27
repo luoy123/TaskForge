@@ -164,7 +164,7 @@ public class PermissionConstants {
     public static final String PROJECT_TASK_CLAIM = "project:task:claim";
 
     /**
-     * 工作流（Sprint H；菜单可后补，先保证权限字常量存在）
+     * 工作流权限常量
      */
     public static final String WORKFLOW_PROCESS_LIST = "workflow:process:list";
     public static final String WORKFLOW_PROCESS_DEPLOY = "workflow:process:deploy";
@@ -182,7 +182,7 @@ public class PermissionConstants {
     public static final String PROJECT_MEMBER_REMOVE = "project:member:removeMemberList";
 
     /**
-     * 定时任务（Sprint K）
+     * 定时任务权限常量
      */
     public static final String MONITOR_JOB_LIST = "monitor:job:list";
     public static final String MONITOR_JOB_QUERY = "monitor:job:query";
@@ -201,14 +201,14 @@ public class PermissionConstants {
     public static final String ONLINE_FORCE_LOGOUT = "monitor:online:forceLogout";
 
     /**
-     * 服务 / 缓存监控（Sprint N）
+     * 服务与缓存监控权限常量
      */
     public static final String MONITOR_SERVER_LIST = "monitor:server:list";
     public static final String MONITOR_CACHE_LIST = "monitor:cache:list";
     public static final String MONITOR_CACHE_REMOVE = "monitor:cache:remove";
 
     /**
-     * 代码生成（Sprint O；对齐 sys_menu 116 及按钮 1055～1060）
+     * 代码生成权限常量
      */
     public static final String GEN_LIST = "tool:gen:list";
     public static final String GEN_QUERY = "tool:gen:query";
@@ -219,7 +219,7 @@ public class PermissionConstants {
     public static final String GEN_CODE = "tool:gen:code";
 
      /**
-     * 流程平台（Sprint P；对齐 sys_menu 121～130 及按钮）
+     * 流程平台权限常量
      */
      public static final String WF_CATEGORY_LIST = "workflow:category:list";
      public static final String WF_CATEGORY_QUERY = "workflow:category:query";
@@ -256,7 +256,7 @@ public class PermissionConstants {
      public static final String WF_PROCESS_APPROVAL = "workflow:process:approval";
      public static final String WF_PROCESS_COPY_LIST = "workflow:process:copyList";
 
-    /** 物料（Sprint R；菜单可后补，admin *:*:* 可测） */
+    /** 物料管理权限常量 */
     public static final String MATERIALS_LIST = "materials:materials:list";
     public static final String MATERIALS_ADD = "materials:materials:add";
     public static final String MATERIALS_EDIT = "materials:materials:edit";
@@ -266,7 +266,7 @@ public class PermissionConstants {
     public static final String MATERIALS_APPROVAL_SET = "materials:approvalSet:edit";
     public static final String MATERIALS_SCRAP_START = "materials:scrap:start";
 
-    /** 文档类型 / 文档记录（Sprint S） */
+    /** 文档类型与文档记录权限常量 */
     public static final String DOCUMENT_TYPE_LIST = "document:type:list";
     public static final String DOCUMENT_TYPE_ADD = "document:type:add";
     public static final String DOCUMENT_TYPE_EDIT = "document:type:edit";
@@ -276,7 +276,7 @@ public class PermissionConstants {
     public static final String DOCUMENT_DATA_EDIT = "document:data:edit";
     public static final String DOCUMENT_DATA_REMOVE = "document:data:remove";
 
-    /** 公共网盘 / 分享（Sprint T） */
+    /** 公共网盘与分享权限常量 */
     public static final String PUBLIC_FILE_LIST = "public:file:list";
     public static final String PUBLIC_FILE_UPLOAD = "public:file:upload";
     public static final String PUBLIC_FILE_MKDIR = "public:file:mkdir";
@@ -287,11 +287,11 @@ public class PermissionConstants {
     public static final String PUBLIC_LINK_CREATE = "public:link:create";
     public static final String PUBLIC_LINK_DISABLE = "public:link:disable";
 
-    /** 站内消息（Sprint U） */
+    /** 站内消息权限常量 */
     public static final String OA_MESSAGE_LIST = "oa:message:list";
     public static final String OA_MESSAGE_READ = "oa:message:read";
 
-    /** 异步消息 Outbox（Sprint W） */
+    /** 异步消息 Outbox 运维权限常量 */
     public static final String TOOL_ASYNC_LIST = "tool:async:list";
     public static final String TOOL_ASYNC_RETRY = "tool:async:retry";
 

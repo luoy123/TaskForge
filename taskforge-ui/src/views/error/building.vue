@@ -4,7 +4,7 @@
       <p class="eyebrow">Coming soon</p>
       <h2>{{ title }}</h2>
       <p>该菜单对应的前端页面尚未接入（component: {{ component }}）。</p>
-      <p class="hint">Sprint 03：未知组件会落到本占位页，避免整站白屏。</p>
+      <p class="hint">当前路由暂无对应页面组件，已自动回退到占位页。</p>
     </div>
   </div>
 </template>

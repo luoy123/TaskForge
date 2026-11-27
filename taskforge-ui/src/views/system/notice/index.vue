@@ -164,7 +164,7 @@ function resetQuery() {
   handleQuery()
 }
 
-/** ========== 【学员填写 F07】拉取列表 ========== */
+/** 拉取列表 */
 async function getList() {
   loading.value = true
   try {
@@ -183,7 +183,7 @@ async function getList() {
   }
 }
 
-/** ========== 【学员填写 F07】新增/编辑 ========== */
+/** 新增/编辑 */
 async function submitForm() {
   await formRef.value.validate()
   submitLoading.value = true
@@ -202,7 +202,7 @@ async function submitForm() {
   }
 }
 
-/** ========== 【学员填写 F07】删除 ========== */
+/** 删除 */
 async function handleDelete(row) {
   await ElMessageBox.confirm(`确认删除「${row.noticeTitle}」？`, '提示', { type: 'warning' })
   await delNotice(row.noticeId)

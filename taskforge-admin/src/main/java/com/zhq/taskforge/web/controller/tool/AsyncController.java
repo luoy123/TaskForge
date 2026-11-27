@@ -25,7 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 异步消息 Outbox 运维管理（Sprint W / F19）
+ * 异步消息 Outbox 运维管理接口
  */
 @Tag(name = "异步消息 Outbox")
 @RestController

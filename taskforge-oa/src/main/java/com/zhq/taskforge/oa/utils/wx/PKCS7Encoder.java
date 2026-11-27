@@ -4,7 +4,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-/** 企微 PKCS7 补位（对照 pmhub PKCS7Encoder）。 */
+/** 企业微信消息加解密 PKCS7 补位工具。 */
 final class PKCS7Encoder {
 
     static final Charset CHARSET = StandardCharsets.UTF_8;

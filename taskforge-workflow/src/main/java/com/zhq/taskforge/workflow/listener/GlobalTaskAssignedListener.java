@@ -16,7 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 任务节点分配办理人时通知当前审批人（涵盖发起、流转到下一级、转办、委派、签收）。
  * <p>
- * 对照 pmhub：{@code GlobalTaskAssigneeListener}。
+ * 流程任务分配全局事件监听器。
  */
 @Component
 @Slf4j

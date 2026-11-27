@@ -14,7 +14,7 @@ import com.zhq.taskforge.project.mapper.ProjectMapper;
 /**
  * 项目封面上传。业务逻辑请你实现（G2）。
  * <p>
- * 对照 pmhub：可不插 ProjectFile，只更新 Project.cover。
+ * 项目封面上传执行器：更新 Project.cover 字段。
  */
 @Service("uploadCoverFileExecutor")
 public class UploadCoverFileExecutor extends UploadAbstractExecutor {

@@ -1,7 +1,7 @@
 package com.zhq.taskforge.oa.exception;
 
 /**
- * 企微加解密异常（对照 pmhub AesException）。
+ * 企业微信消息加解密异常。
  */
 public class AesException extends Exception {
 

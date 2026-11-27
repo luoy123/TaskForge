@@ -8,7 +8,7 @@ import org.flowable.engine.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * Flowable 引擎服务入口（对照 pmhub FlowServiceFactory）。
+ * Flowable 引擎核心服务聚合基类。
  * Service 实现类继承本类即可注入各 *Service。
  */
 public abstract class FlowServiceFactory {

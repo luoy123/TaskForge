@@ -96,7 +96,6 @@ TaskForge/
 ├── taskforge-generator/     # Velocity 在线代码生成器
 ├── taskforge-ui/            # Vue 3 前端工程（独立于父 pom.xml）
 ├── sql/                     # 基础建表脚本与各业务域增量 SQL
-├── plan/                    # 前后端演进规划与里程碑文档
 └── pom.xml                  # Maven 父工程依赖与模块管理
 ```
 
@@ -207,9 +206,3 @@ curl -X POST http://localhost:1234/login \
 curl http://localhost:1234/getInfo -H "Authorization: Bearer <token>"
 curl http://localhost:1234/getRouters -H "Authorization: Bearer <token>"
 ```
-
----
-
-## 规划与文档
-
-项目各阶段设计文档与迭代进度统一维护在 [plan/README.md](plan/README.md) 与 [plan/PROGRESS.md](plan/PROGRESS.md)。

@@ -12,7 +12,7 @@ import com.zhq.taskforge.common.exception.ServiceException;
 import com.zhq.taskforge.project.domain.vo.file.FileVO;
 
 /**
- * 按 type 分流到对应 Executor（对照 pmhub UploadFileFactory）。
+ * 按文件业务类型分流至对应上传执行器。
  */
 @Service
 public class UploadFileFactory {

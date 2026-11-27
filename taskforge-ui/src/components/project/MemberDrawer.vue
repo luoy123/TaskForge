@@ -125,7 +125,7 @@ function handleQuery() {
   getList()
 }
 
-/** 【学员填写 F04-4】listMember({ projectId, keyword, pageNum, pageSize }) */
+/** listMember({ projectId, keyword, pageNum, pageSize }) */
 async function getList() {
   if (!props.projectId) {
     tableData.value = []
@@ -169,7 +169,7 @@ async function searchUsers(keyword) {
   }
 }
 
-/** 【学员填写 F04-4】addMember({ projectId, userIdList }) */
+/** addMember({ projectId, userIdList }) */
 async function submitInvite() {
   if (!inviteUserIds.value.length) {
     ElMessage.warning('请选择用户')
@@ -189,7 +189,7 @@ async function submitInvite() {
   }
 }
 
-/** 【学员填写 F04-4】removeMember({ projectId, userIdList: [row.userId] }) */
+/** removeMember({ projectId, userIdList: [row.userId] }) */
 async function handleRemove(row) {
   await ElMessageBox.confirm(`确定移除「${row.nickName || row.userName}」？`, '提示', {
     type: 'warning',

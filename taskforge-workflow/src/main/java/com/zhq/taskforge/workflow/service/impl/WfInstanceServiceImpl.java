@@ -26,7 +26,7 @@ import com.zhq.taskforge.workflow.support.WfBizStatusSync;
 /**
  * 流程实例。
  * <p>
- * 对照 pmhub：{@code WfProcessServiceImpl#selectPageOwnProcessList}、{@code WfTaskServiceImpl#stopProcess}。
+ * 流程实例查询与终止服务实现。
  */
 @Service
 public class WfInstanceServiceImpl extends FlowServiceFactory implements IWfInstanceService {

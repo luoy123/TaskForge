@@ -32,7 +32,7 @@ import com.zhq.taskforge.workflow.service.IWfDeployService;
 /**
  * 部署管理。
  * <p>
- * 对照 pmhub：{@code WfDeployServiceImpl#queryPageList / #updateState / #deleteByIds}。
+ * 流程部署管理服务实现。
  */
 @Service
 public class WfDeployServiceImpl extends FlowServiceFactory implements IWfDeployService {
