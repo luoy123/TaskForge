@@ -90,7 +90,7 @@ public class SysConfigServiceImpl implements ISysConfigService {
     @Override
     public int updateSysConfig(SysConfig sysConfig) {
         if (UserConstants.NOT_UNIQUE.equals(checkConfigKeyUnique(sysConfig))) {
-            throw new ServiceException("新增参数'" + sysConfig.getConfigName() + "'失败，参数键名已存在");
+            throw new ServiceException("修改参数'" + sysConfig.getConfigName() + "'失败，参数键名已存在");
         }
         sysConfig.setUpdateBy(SecurityUtils.getUsername());
         int result = sysConfigMapper.updateById(sysConfig);
@@ -105,7 +105,7 @@ public class SysConfigServiceImpl implements ISysConfigService {
         for(Long configId : ids){
             SysConfig sysConfig = sysConfigMapper.selectById(configId);
             if(sysConfig != null && "Y".equals(sysConfig.getConfigType())){
-                throw new RuntimeException("内置参数" + sysConfig.getConfigKey() + "无法被删除");
+                throw new ServiceException("内置参数「" + sysConfig.getConfigKey() + "」无法被删除");
             }
         }
         int result = sysConfigMapper.deleteBatchIds(ids);

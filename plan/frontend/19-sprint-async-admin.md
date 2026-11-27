@@ -1,22 +1,30 @@
-# 前端 Sprint 19：异步投递运维（对齐后端 W，可选）
+# 前端 Sprint 19：异步投递运维（对齐后端 W）
 
 > **编号**：`plan/frontend/19`  
-> **状态**：可选（等后端 [W](../backend/23-sprint-w-async-mq.md)）  
-> **目标**：给管理员看失败的异步消息，并手工重新入队。不做也不影响 L～V 的业务验收。  
-> **前置**：U 的发送已改成先入 `pmhub_async` 表。  
-> **不做**：RocketMQ 控制台、在业务页展示队列。
+> **状态**：联调通过（列表/重放；全链路 DONE 需 MQ 可达）
+
+## 验收勾选（2026-11-27）
+
+- [x] 能看到失败记录及错误信息、重试次数  
+- [x] 重放后离开 FAILED（→ PENDING）；MQ 未通时停在 PENDING 属预期  
+- [x] 菜单 `系统工具 → 异步消息` + 权限字已入库  
+- [x] 页面不引导安装 RocketMQ  
+- [x] Job/Consumer 正常时最终 DONE、收件箱有信（SSH 隧道 + `dev,local` 已验）  
+> **目标**：管理员查看 Outbox（`tf_message_outbox`）失败/待处理记录，并手工重新入队。  
+> **前置**：后端 W1–W4；业务已改为先写 Outbox 再经 RocketMQ 消费。  
+> **不做**：RocketMQ 官方控制台替代页、在业务页展示队列、教用户「如何安装 MQ」。
 
 ---
 
 ## 0. 范围
 
 ```text
-F19-1  失败（及可选全部）列表
-F19-2  单条重放
+F19-1  列表（默认失败；可看全部 status）
+F19-2  单条重放（→ PENDING，等 Relay）
 F19-3  菜单仅管理员 / 权限字
 ```
 
-**协作**：表格壳由助手写；列表与重放搜 `【学员填写】`。
+**协作**：表格壳可由助手写；筛选项与重放确认搜 `【学员填写】`。
 
 ---
 
@@ -24,10 +32,12 @@ F19-3  菜单仅管理员 / 权限字
 
 | 动作 | 方法 | 路径 | 说明 |
 |------|------|------|------|
-| 列表 | GET | `/tool/async/list?status=` | 分页。`0` 待处理，`1` 成功，`2` 失败 |
-| 重放 | PUT | `/tool/async/retry/{id}` | 只把 status 改回 0、次数清零，**本请求里不发送** |
+| 列表 | GET | `/tool/async/list?status=` | 分页。`0` PENDING / `1` SENT / `2` DONE / `3` FAILED |
+| 重放 | PUT | `/tool/async/retry/{id}` | FAILED→PENDING 并触发异步 trySend；本请求不落收件箱 |
 
-列：topic、body 摘要、status、retryCount、错误信息、创建时间。body 可能是 JSON，表格里截断，点开再看全文。
+列：topic、tag、body 摘要、status、retryCount、errorMsg、mqMsgId、时间。body 为 JSON，表格截断，点开再看全文。
+
+重放成功提示建议：**「已重新入队并触发投递」**（不是「已进收件箱」；正常会很快 SENT→DONE）。
 
 ---
 
@@ -39,25 +49,25 @@ taskforge-ui/src/
   views/tool/async/index.vue
 ```
 
-挂在「系统工具」。`v-hasPermi` 用后端落地的权限字。
+挂在「系统工具」。`v-hasPermi` 用后端落地的权限字（如 `tool:async:list`）。
 
 ---
 
 ## 3. 分阶段要点
 
-- 默认筛 `status=2`。
-- 重放二次确认，成功提示「已重新入队，等待任务扫描」。
-- 刷新后该行应变为待处理或成功；不要在点击后前端自己把消息插进收件箱。
-- topic 固定 `site_message` 时，列上可显示中文「站内消息」，其它 topic 原样显示。
+- 默认筛 `status=3`（FAILED）。  
+- 重放二次确认；刷新后应变为 PENDING 或后续 DONE。  
+- 不要在点击后前端自己往铃铛插消息。  
+- topic/tag 可用中文映射：`site_message` →「站内消息」。
 
 ---
 
 ## 4. 验收标准
 
-- [ ] 能看到失败记录及错误信息、重试次数
-- [ ] 重放后状态离开「失败」，最终能成功（Job 在跑的前提下）
-- [ ] 普通无权限用户打不开或 403
-- [ ] 页面没有「安装 RocketMQ」之类引导
+- [ ] 能看到失败记录及错误信息、重试次数  
+- [ ] 重放后离开 FAILED，Job/Consumer 正常时最终 DONE，收件箱有信  
+- [ ] 无权限用户 403 或进不了菜单  
+- [ ] 页面不引导安装 RocketMQ（运维看 Outbox 即可）
 
 ```bash
 cd taskforge-ui && npm run dev
@@ -67,4 +77,4 @@ cd taskforge-ui && npm run dev
 
 ## 5. 说明
 
-这是运维页。用户能感知的仍是 17 的铃铛和 18 的通知，只是会晚几秒。
+用户感知仍是 17 铃铛 + 18 通知，只是可能晚几秒（入队 → MQ → 消费）。

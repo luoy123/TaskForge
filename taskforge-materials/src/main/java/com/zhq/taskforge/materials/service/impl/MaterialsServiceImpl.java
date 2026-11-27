@@ -190,7 +190,7 @@ public class MaterialsServiceImpl implements IMaterialsService {
             throw new ServiceException("物料名称不能为空");
         }
         if (!StringUtils.hasText(m.getMaterialsTypeId())) {
-            throw new ServiceException("物料类别不能为空");
+            throw new ServiceException("物料类别 materialsTypeId 不能为空");
         }
         if (m.getCode() == null) {
             throw new ServiceException("物料编码不能为空");

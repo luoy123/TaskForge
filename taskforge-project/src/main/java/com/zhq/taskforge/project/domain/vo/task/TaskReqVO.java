@@ -1,5 +1,7 @@
 package com.zhq.taskforge.project.domain.vo.task;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+
 import lombok.Data;
 
 /**
@@ -30,7 +32,8 @@ public class TaskReqVO {
     /** 父任务 id；子任务时传入 */
     private String taskPid;
 
-    /** 评论内容（F4 addComment） */
+    /** 评论内容（F4 addComment）；兼容 content */
+    @JsonAlias("content")
     private String comment;
 
     /** 日志类型筛选，可选：1 动态 / 3 评论（F4 logList） */

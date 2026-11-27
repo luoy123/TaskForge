@@ -9,3 +9,21 @@ wx:
     secret: "...."
     token: "...."
     aes-key: "....43-char EncodingAESKey...."
+    # 找不到映射时的兜底接收人（企微成员 userid）
+    default-touser: "ZhangSan"
+    # TaskForge userId → 企微 userid（优先于 default-touser）
+    # user-mapping:
+    #   1: "ZhangSan"
+
+# Sprint W：RocketMQ（服务器部署见 plan/backend/23-sprint-w-rocketmq-server.md）
+# taskforge:
+#   rocketmq:
+#     enabled: true
+#     name-server: 192.168.5.16:9876
+#     topic: TF_SITE_MESSAGE
+#     tag: site_message
+
+taskforge:
+  rocketmq:
+    enabled: true
+    name-server: 127.0.0.1:9876

@@ -1,9 +1,7 @@
 spring:
   profiles:
-    active: dev
-  config:
-    # 本地密钥覆盖（文件不存在则忽略）；见 application-local.yml.example
-    import: optional:classpath:application-local.yml
+    # local 排在 dev 后面，覆盖 application-dev.yml（文件不存在时自动忽略）
+    active: dev,local
 
 # 代码生成（对照 pmhub-generator generator.yml）
 gen:

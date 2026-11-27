@@ -291,4 +291,8 @@ public class PermissionConstants {
     public static final String OA_MESSAGE_LIST = "oa:message:list";
     public static final String OA_MESSAGE_READ = "oa:message:read";
 
+    /** 异步消息 Outbox（Sprint W） */
+    public static final String TOOL_ASYNC_LIST = "tool:async:list";
+    public static final String TOOL_ASYNC_RETRY = "tool:async:retry";
+
 }

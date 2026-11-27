@@ -42,7 +42,8 @@ plan/
 | [20-sprint-t-public-file.md](./backend/20-sprint-t-public-file.md) | T 公共文件 | ✅（[指南](./backend/20-sprint-t-code-guide.md)） |
 | [21-sprint-u-oa-message.md](./backend/21-sprint-u-oa-message.md) | U 消息/企微/OAuth2 | ● U0–U4 联调通过 |
 | [22-sprint-v-websocket.md](./backend/22-sprint-v-websocket.md) | V WebSocket | ● V0–V3 + F18（[指南](./backend/22-sprint-v-code-guide.md)） |
-| [23-sprint-w-async-mq.md](./backend/23-sprint-w-async-mq.md) | W 异步投递 | ○ 可选 |
+| [23-sprint-w-async-mq.md](./backend/23-sprint-w-async-mq.md) | W 异步投递 | ✅（[指南](./backend/23-sprint-w-code-guide.md)） |
+| [25-sprint-x-es-mongo-ai.md](./backend/25-sprint-x-es-mongo-ai.md) | X ES/Mongo/LLM | ▶ 规划中 |
 
 ## 前端 `frontend/`
 
@@ -69,8 +70,8 @@ plan/
 | [15-sprint-monitor.md](./frontend/15-sprint-monitor.md) | N | ✅ |
 | [16-sprint-generator.md](./frontend/16-sprint-generator.md) | O | ✅ |
 | [17-sprint-message.md](./frontend/17-sprint-message.md) | U | ● |
-| [18-sprint-websocket.md](./frontend/18-sprint-websocket.md) | V | ○ |
-| [19-sprint-async-admin.md](./frontend/19-sprint-async-admin.md) | W 可选 | ○ |
+| [18-sprint-websocket.md](./frontend/18-sprint-websocket.md) | V | ✅ |
+| [19-sprint-async-admin.md](./frontend/19-sprint-async-admin.md) | W 运维页 | ✅ |
 
 ## 怎么选下一刀
 

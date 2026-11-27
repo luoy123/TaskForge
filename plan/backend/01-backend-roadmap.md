@@ -41,7 +41,7 @@
 | 9 | **O** 代码生成 | 4～6 | [15](./15-sprint-o-generator.md) | generator 预览/下载 |
 | 10 | **U** 消息 / 企微 / OAuth2 | 3～4，企微另加 | [21](./21-sprint-u-oa-message.md) | 站内提醒；企微与 OAuth2 可后挂 |
 | 11 | **V** WebSocket | 2～3 | [22](./22-sprint-v-websocket.md) | 在线推送 |
-| 12 | **W** 异步投递 | 3～5，可选 | [23](./23-sprint-w-async-mq.md) | `pmhub_async`；默认可不用 RocketMQ |
+| 12 | **W** 异步投递 | 4～6 | [23](./23-sprint-w-async-mq.md) | Outbox 表 + 真 RocketMQ（Docker） |
 
 未完成合计大约 **43～64 人日**（含可选企微与 W）。不含前端。
 
@@ -71,7 +71,7 @@ N、O 不挡业务，可插在任意周末做。R 的审批后半依赖 P。U3 �
 | 代码生成 | 未做 | **O** |
 | 站内消息、企微、OAuth2 | 未做 | **U** |
 | WebSocket | 未做 | **V** |
-| 异步队列 / RocketMQ | 未做 | **W**（可选） |
+| 异步队列 / RocketMQ | 未做 | **W**（Outbox + RocketMQ） |
 | Swagger / OpenAPI | ✅ 已有注解 | 不单开 Sprint |
 
 ---
@@ -85,7 +85,7 @@ N、O 不挡业务，可插在任意周末做。R 的审批后半依赖 P。U3 �
 - 阿里云 OSS（继续本地磁盘）
 - 动态多数据源
 - 在线表单设计器的拖拽前端（P 只保证表单 JSON/HTML 的存取 API）
-- 必须部署 RocketMQ 才算完成（W 用数据库队列即可对齐行为）
+- 云上托管 MQ / 多 Broker 集群（W 本机 Docker NameServer+Broker 即可）
 
 ---
 
@@ -98,7 +98,7 @@ N、O 不挡业务，可插在任意周末做。R 的审批后半依赖 P。U3 �
 | 块 3 | Q + R | 2 周 | 系统边角 + 物料 |
 | 块 4 | S + T + N | 1～2 周 | 文档、网盘、监控 |
 | 块 5 | O + U + V | 2 周 | 生成器、消息、推送 |
-| 块 6 | W | 可砍 | 异步化 |
+| 块 6 | W | 架构课（Outbox+RocketMQ） | 异步化 |
 
 ---
 

@@ -125,15 +125,30 @@ public class CacheController {
     @Log(title = "缓存监控",businessType = BusinessType.CLEAN)
     //我们这里采用的是requestParam来接收前缀，主要是我们的前缀携带了冒号，如果直接用路径参数的方式在解析的时候会出错。
     public R<Long> clear(@RequestParam String prefix){
-        //1.检查前缀，防止通配符注入。
-        //用containsKey,必须完全相同才匹配，不用startsWith
-        if(!CACHE_KEY_PREFIX_MAP.containsKey(prefix)){
-            throw new ServiceException("不允许清楚改前缀：" + prefix);
+        //1.检查前缀，防止通配符注入。兼容 login_tokens / login_tokens:
+        String normalized = normalizeCachePrefix(prefix);
+        if (normalized == null || !CACHE_KEY_PREFIX_MAP.containsKey(normalized)) {
+            throw new ServiceException("不允许清除该前缀：" + prefix);
         }
         //2.清空缓存，并返回删除的数量
-        Long count = clearByPrefix(prefix);
+        Long count = clearByPrefix(normalized);
         return R.ok(count);
         
+    }
+
+    /** 允许前端传不带冒号的前缀名 */
+    private static String normalizeCachePrefix(String prefix) {
+        if (prefix == null || prefix.isBlank()) {
+            return null;
+        }
+        String p = prefix.trim();
+        if (CACHE_KEY_PREFIX_MAP.containsKey(p)) {
+            return p;
+        }
+        if (!p.endsWith(":") && CACHE_KEY_PREFIX_MAP.containsKey(p + ":")) {
+            return p + ":";
+        }
+        return p;
     }
 
     private Long clearByPrefix(String prefix){

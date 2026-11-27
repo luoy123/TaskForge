@@ -16,7 +16,7 @@ spring:
       password: 2004
       database: 0
       timeout: 10s
-    
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
@@ -34,9 +34,26 @@ token:
   secret: my-very-long-and-random-secret-key-2026
   expireTime: 30
 
-# 文件上传根目录（Windows 本机；勿用虚拟机 Linux 路径）
+# 文件上传根目录（Windows 本机；勿用虚拟机 Linux 路径）与 RocketMQ 配置
 taskforge:
   profile: E:/TaskForge/data/uploadPath
+  rocketmq:
+    enabled: false          # 本地联调请在 application-local.yml 中打开
+    name-server: 127.0.0.1:9876
+    producer-group: tf_site_producer
+    consumer-group: tf_site_consumer
+    topic: TF_SITE_MESSAGE
+    tag: site_message
+    # 定时兜底扫描超时 PENDING 消息，每次最多捞 20 条（SQL LIMIT 20）
+    relay-batch-size: 20
+    # 每条消息最多允许失败重试 3 次，超限标记 FAILED
+    max-retry: 3
+    # 在表中晾了超过 30 秒仍为 PENDING 才由兜底 Job 捞起
+    stale-seconds: 30
+    # Job 多久跑一次；与 stale 无关，只决定兜底延迟上限
+    relay-delay-ms: 15000
+    # 跨地区云端 Broker 建议给足超时时间
+    send-msg-timeout: 5000
 
 # Flowable（对照 pmhub-admin application.yml；生产勿盲目开 schema-update）
 flowable:

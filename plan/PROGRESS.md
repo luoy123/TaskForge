@@ -6,12 +6,19 @@
 
 ## 正在做
 
-- **下一刀**：可选 [23-sprint-w-async-mq.md](./backend/23-sprint-w-async-mq.md) / 前端 [19](./frontend/19-sprint-async-admin.md)，或你指定。
-- **当前步骤**：Sprint V + F18 已验收，待本地提交。
-- **写到哪**：见下方「已完成 · Sprint V」。
-- **卡住的点**：无。
+- **计划**：[25-sprint-x-es-mongo-ai.md](./backend/25-sprint-x-es-mongo-ai.md)（ES + Mongo + 大模型）  
+- **后端已完成**：Sprint A–W（业务功能面）；回归问题已修  
+- **当前步骤**：拍板 X 范围（一次一题）→ 再开 X1 基础设施  
+- **写到哪**：计划草稿已落；pmhub 单体里几乎无可抄实现，按 TaskForge 自接。  
+- **卡住的点**：等你确认首版范围（部署位置 / 先做哪块 / 大模型选哪家等）。
 
 ## 已完成
+
+- **Sprint W Outbox + RocketMQ**（后端验收，2026-11-27 起联调）：
+  - `tf_message_outbox`；afterCommit 快路径 + 30s PENDING 兜底 Relay。
+  - `QueueMessageSender` 入队；`SiteMessageConsumer` → `DbMessageSender`。
+  - `GET /tool/async/list`、`PUT /tool/async/retry/{id}`；权限 `tool:async:list|retry`。
+  - 指南：[23-sprint-w-code-guide.md](./backend/23-sprint-w-code-guide.md)。
 
 - **Sprint V WebSocket + 前端 F18**（2026-11-25 联调）：
   - `/websocket/message?token=` 握手验 JWT；`WebSocketUsers` 按 userId；同用户踢旧连接。

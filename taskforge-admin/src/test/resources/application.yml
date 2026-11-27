@@ -1,0 +1,8 @@
+# 复用主配置里的 datasource/redis；仅关掉 WS，避免无 ServerContainer 起不来
+spring:
+  profiles:
+    active: dev
+
+taskforge:
+  websocket:
+    enabled: false

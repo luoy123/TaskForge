@@ -218,8 +218,16 @@ public class PublicFileServiceImpl implements IPublicFileService {
         }
     }
 
+    /** 空串 / "0" / "null" / "undefined" 均视为根目录 */
     private static String blankToNull(String parentId) {
-        return StringUtils.hasText(parentId) ? parentId.trim() : null;
+        if (!StringUtils.hasText(parentId)) {
+            return null;
+        }
+        String p = parentId.trim();
+        if ("0".equals(p) || "null".equalsIgnoreCase(p) || "undefined".equalsIgnoreCase(p)) {
+            return null;
+        }
+        return p;
     }
 
     private static PublicFileVO toVo(PublicFile f) {

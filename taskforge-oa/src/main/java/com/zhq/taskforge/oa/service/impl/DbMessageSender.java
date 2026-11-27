@@ -16,6 +16,10 @@ import com.zhq.taskforge.oa.service.MessageSender;
 
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * 站内信直发实现（写收件箱 + 实时 WebSocket 推送）。
+ * 注意：Sprint W 起业务侧统一走 @Primary 的 QueueMessageSender；本类仅供 SiteMessageConsumer 或直发测试按具体类注入。
+ */
 @Service
 @Slf4j
 public class DbMessageSender implements MessageSender {
