@@ -15,7 +15,7 @@
       <el-table-column prop="statusName" label="状态" width="100" />
       <el-table-column prop="priorityName" label="优先级" width="100" />
       <el-table-column prop="createdTime" label="创建时间" width="180" />
-      <el-table-column label="操作" width="120" fixed="right">
+      <el-table-column label="操作" width="120">
         <template #default="{ row }">
           <el-button
             v-if="row.projectId"

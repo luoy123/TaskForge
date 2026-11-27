@@ -17,7 +17,7 @@
       </el-table-column>
       <el-table-column prop="startTime" label="开始时间" width="170" />
       <el-table-column prop="endTime" label="结束时间" width="170" />
-      <el-table-column label="操作" width="140" fixed="right">
+      <el-table-column label="操作" width="140">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row)">详情</el-button>
           <el-button

@@ -1,0 +1,87 @@
+/* Shared page chrome — auto-upgrade .page / .toolbar / .pager etc. */
+
+.page {
+  padding: 20px 22px 28px;
+  min-height: 100%;
+  color: var(--tf-text-primary);
+  /* 给 fixed 列留出横向滚动空间，避免窄屏下操作列盖住数据 */
+  overflow-x: auto;
+
+  > .el-table,
+  > .el-card,
+  > .el-tabs {
+    margin-bottom: 12px;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--tf-bg-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-md);
+  box-shadow: var(--tf-shadow-xs);
+
+  &.el-form {
+    margin-bottom: 16px;
+  }
+
+  .el-form-item {
+    margin-bottom: 0;
+    margin-right: 12px;
+  }
+}
+
+.pager,
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 4px;
+}
+
+.hint {
+  margin-bottom: 12px;
+  color: var(--tf-text-secondary);
+  font-size: 13px;
+}
+
+.card,
+.panel {
+  background: var(--tf-bg-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-md);
+  box-shadow: var(--tf-shadow-sm);
+  padding: 16px 18px;
+}
+
+.page-title {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tf-text-primary);
+}
+
+.page-subtitle {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--tf-text-secondary);
+}
+
+.ops-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+
+.args {
+  word-break: break-all;
+  color: var(--tf-text-secondary);
+  font-size: 13px;
+}

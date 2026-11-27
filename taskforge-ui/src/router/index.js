@@ -106,8 +106,13 @@ router.beforeEach(async (to, _from, next) => {
     next({ ...to, replace: true })
   } catch (e) {
     permissionStore.resetRoutes()
-    localStorage.removeItem('Admin-Token')
-    next('/login')
+    try {
+      const { useUserStore } = await import('@/stores/user')
+      useUserStore().logout()
+    } catch {
+      localStorage.removeItem('Admin-Token')
+    }
+    next({ path: '/login', query: { redirect: to.fullPath } })
   }
 })
 

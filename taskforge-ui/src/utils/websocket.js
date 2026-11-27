@@ -25,7 +25,7 @@ function clearHeartbeat() {
 
 /**
  * @param {string} token
- * @param {{ onMessage: (data: any) => void, onOpen?: () => void, onClose?: () => void }} handlers
+ * @param {{ onMessage: (data: any) => void, onOpen?: () => void, onClose?: () => void, onRetryExhausted?: () => void }} handlers
  */
 export function connectWs(token, handlers) {
   if (!token) return
@@ -67,6 +67,8 @@ export function connectWs(token, handlers) {
       const delay = Math.min(1000 * 2 ** retry, 15000)
       retry += 1
       setTimeout(() => connectWs(token, handlers), delay)
+    } else if (!manualClose && retry >= MAX_RETRY) {
+      handlers.onRetryExhausted?.()
     }
   }
 

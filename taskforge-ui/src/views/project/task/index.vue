@@ -26,15 +26,12 @@
             @click="handleExportSelected"
           >导出选中</el-button>
           <el-button v-hasPermi="'project:task:list'" @click="handleExportAll">导出全部</el-button>
-          <el-upload
-            v-hasPermi="'project:task:import'"
-            :show-file-list="false"
-            :http-request="handleImport"
+          <TfFileButton
+            permi="project:task:import"
             accept=".xlsx,.xls"
-            style="display: inline-block; margin-left: 8px"
-          >
-            <el-button type="warning">导入 Excel</el-button>
-          </el-upload>
+            label="导入 Excel"
+            @file="(f) => handleImport({ file: f })"
+          />
         </el-form-item>
       </el-form>
 
@@ -56,41 +53,48 @@
         <el-table-column prop="priorityName" label="优先级" width="100" />
         <el-table-column prop="nickName" label="执行人" width="120" />
         <el-table-column prop="createdTime" label="创建时间" width="180" />
-        <el-table-column label="操作" width="400" fixed="right">
+        <el-table-column label="操作" width="220">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openDetail(row)">详情</el-button>
-            <el-button
-              v-if="row.status === 4"
-              v-hasPermi="'project:task:claim'"
-              link
-              type="warning"
-              @click="handleClaim(row)"
-            >认领</el-button>
-            <el-button
-              v-hasPermi="'project:task:approve'"
-              link
-              type="success"
-              :disabled="isApproving(row)"
-              @click="openApprove(row)"
-            >发起审批</el-button>
-            <el-button
-              v-hasPermi="'project:file:queryFileList'"
-              link
-              type="primary"
-              @click="openFiles(row)"
-            >附件</el-button>
-            <el-button
-              v-hasPermi="'project:task:edit'"
-              link
-              type="primary"
-              @click="openDialog(row)"
-            >编辑</el-button>
-            <el-button
-              v-hasPermi="'project:task:delete'"
-              link
-              type="danger"
-              @click="handleDelete(row)"
-            >删除</el-button>
+            <div class="ops-row">
+              <el-button link type="primary" @click="openDetail(row)">详情</el-button>
+              <el-button
+                v-if="row.status === 4"
+                v-hasPermi="'project:task:claim'"
+                link
+                type="warning"
+                @click="handleClaim(row)"
+              >认领</el-button>
+              <el-button
+                v-hasPermi="'project:task:edit'"
+                link
+                type="primary"
+                @click="openDialog(row)"
+              >编辑</el-button>
+              <el-dropdown
+                trigger="click"
+                teleported
+                @visible-change="(v) => setMoreOpen(row.taskId, v)"
+              >
+                <el-button link type="primary">更多</el-button>
+                <template #dropdown>
+                  <el-dropdown-menu v-if="moreOpen[row.taskId]">
+                    <el-dropdown-item
+                      v-if="authHasPermi('project:task:approve')"
+                      :disabled="isApproving(row)"
+                      @click="openApprove(row)"
+                    >发起审批</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="authHasPermi('project:file:queryFileList')"
+                      @click="openFiles(row)"
+                    >附件</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="authHasPermi('project:task:delete')"
+                      @click="handleDelete(row)"
+                    >删除</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -202,6 +206,8 @@ import TaskDetailDrawer from '@/components/project/TaskDetailDrawer.vue'
 import ApprovalTag from '@/components/workflow/ApprovalTag.vue'
 import ApproveStartDialog from '@/components/workflow/ApproveStartDialog.vue'
 import { saveBlobResponse } from '@/utils/download'
+import { authHasPermi } from '@/utils/auth'
+import TfFileButton from '@/components/TfFileButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -224,6 +230,11 @@ const detailTaskName = ref('')
 const approveVisible = ref(false)
 const approveBizId = ref('')
 const approveBizLabel = ref('')
+const moreOpen = ref({})
+
+function setMoreOpen(id, open) {
+  moreOpen.value = { ...moreOpen.value, [id]: open }
+}
 
 const query = reactive({
   pageNum: 1,
@@ -467,7 +478,7 @@ onMounted(() => {
   font-weight: 600;
 }
 .pid {
-  color: #94a3b8;
+  color: var(--tf-text-muted);
   font-size: 13px;
 }
 .toolbar {
@@ -480,7 +491,7 @@ onMounted(() => {
 .field-tip {
   margin-top: 6px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tf-text-muted);
   line-height: 1.4;
 }
 </style>

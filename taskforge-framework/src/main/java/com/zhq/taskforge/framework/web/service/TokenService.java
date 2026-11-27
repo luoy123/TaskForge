@@ -45,13 +45,12 @@ public class TokenService {
     @Autowired
     private RedisCache redisCache;
 
-    private static JWTSigner signer;
-
+    /**
+     * 每次新建 signer：底层 HMAC {@link javax.crypto.Mac} 非线程安全。
+     * 若用 static 单例，首页并发请求（消息未读 + 统计）会偶发 verify 失败 → 401 跳登录。
+     */
     private JWTSigner getSigner() {
-        if (signer == null) {
-            signer = JWTSignerUtil.hs256(secret.getBytes());
-        }
-        return signer;
+        return JWTSignerUtil.hs256(secret.getBytes());
     }
 
     public LoginUser getLoginUser(HttpServletRequest request) {
@@ -74,7 +73,11 @@ public class TokenService {
             if (!jwt.verify()) {
                 return null;
             }
-            String uuid = (String) jwt.getPayload("uuid");
+            Object uuidObj = jwt.getPayload("uuid");
+            String uuid = uuidObj == null ? null : String.valueOf(uuidObj);
+            if (StringUtils.isEmpty(uuid)) {
+                return null;
+            }
             return redisCache.getCacheObject(getTokenKey(uuid));
         } catch (Exception ignored) {
             return null;

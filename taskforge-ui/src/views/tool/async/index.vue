@@ -44,7 +44,7 @@
       <el-table-column prop="mqMsgId" label="MQ MsgId" min-width="160" show-overflow-tooltip />
       <el-table-column prop="createdTime" label="创建时间" width="170" />
       <el-table-column prop="updatedTime" label="更新时间" width="170" />
-      <el-table-column label="操作" width="100" fixed="right">
+      <el-table-column label="操作" width="100">
         <template #default="{ row }">
           <el-button
             v-if="row.status === 3"

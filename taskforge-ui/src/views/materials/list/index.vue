@@ -12,15 +12,12 @@
         <el-button @click="resetQuery">重置</el-button>
         <el-button v-hasPermi="'materials:materials:add'" type="success" @click="openDialog()">新增</el-button>
         <el-button v-hasPermi="'materials:materials:export'" @click="handleExport">导出</el-button>
-        <el-upload
-          v-hasPermi="'materials:materials:import'"
-          :show-file-list="false"
-          :http-request="handleImport"
+        <TfFileButton
+          permi="materials:materials:import"
           accept=".xlsx,.xls"
-          style="display: inline-block; margin-left: 8px"
-        >
-          <el-button type="warning">导入</el-button>
-        </el-upload>
+          label="导入"
+          @file="(f) => handleImport({ file: f })"
+        />
       </el-form-item>
     </el-form>
 
@@ -34,7 +31,7 @@
       <el-table-column prop="unitPrice" label="单价" width="90" />
       <el-table-column prop="baseStorehouseCount" label="库存" width="100" />
       <el-table-column prop="partCode" label="零件编码" width="110" show-overflow-tooltip />
-      <el-table-column label="操作" width="280" fixed="right">
+      <el-table-column label="操作" width="280">
         <template #default="{ row }">
           <el-button
             v-hasPermi="'materials:approvalSet:edit'"
@@ -189,6 +186,7 @@ import {
 } from '@/api/materials/materials'
 import { useUserStore } from '@/stores/user'
 import { saveBlobResponse } from '@/utils/download'
+import TfFileButton from '@/components/TfFileButton.vue'
 
 const userStore = useUserStore()
 
@@ -452,7 +450,7 @@ onMounted(() => {
 .field-tip {
   margin-top: 6px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tf-text-muted);
   line-height: 1.4;
 }
 </style>

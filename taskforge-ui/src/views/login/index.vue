@@ -1,24 +1,41 @@
 <template>
   <div class="login-page">
-    <el-card class="login-card" shadow="hover">
-      <h1>{{ title }}</h1>
-      <p class="hint">Vue 3 + Vite + Element Plus · 对接 /login · Sprint 06 验证码</p>
+    <button class="theme-fab" type="button" :title="themeStore.isDark ? '切换浅色' : '切换深色'" @click="themeStore.toggleTheme()">
+      <el-icon :size="18"><Moon v-if="!themeStore.isDark" /><Sunny v-else /></el-icon>
+    </button>
+
+    <el-card class="login-card" shadow="never">
+      <div class="brand-row">
+        <span class="brand-mark">TF</span>
+        <h1>{{ title }}</h1>
+      </div>
+      <p class="hint">专注协同的项目与任务工作台</p>
       <el-form ref="formRef" :model="form" :rules="rules" @keyup.enter="onSubmit">
         <el-form-item prop="username">
-          <el-input v-model="form.username" placeholder="用户名" prefix-icon="User" />
+          <el-input
+            ref="usernameInputRef"
+            v-model="form.username"
+            placeholder="用户名"
+            prefix-icon="User"
+            size="large"
+            autocomplete="username"
+          />
         </el-form-item>
         <el-form-item prop="password">
           <el-input
+            ref="passwordInputRef"
             v-model="form.password"
             type="password"
             placeholder="密码"
             show-password
             prefix-icon="Lock"
+            size="large"
+            autocomplete="current-password"
           />
         </el-form-item>
         <el-form-item v-if="captchaEnabled" prop="code">
           <div class="captcha-row">
-            <el-input v-model="form.code" placeholder="验证码" maxlength="8" />
+            <el-input v-model="form.code" placeholder="验证码" maxlength="8" size="large" />
             <img
               v-if="captchaImg"
               class="captcha-img"
@@ -30,7 +47,7 @@
             <el-button v-else link type="primary" @click="loadCaptcha">刷新</el-button>
           </div>
         </el-form-item>
-        <el-button type="primary" :loading="loading" style="width: 100%" @click="onSubmit">
+        <el-button type="primary" size="large" :loading="loading" class="submit-btn" @click="onSubmit">
           登录
         </el-button>
         <div class="reg-row">
@@ -65,13 +82,17 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getCaptchaImage, register } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
+import { useThemeStore } from '@/stores/theme'
 
 const title = import.meta.env.VITE_APP_TITLE
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
+const themeStore = useThemeStore()
 
 const formRef = ref()
+const usernameInputRef = ref()
+const passwordInputRef = ref()
 const loading = ref(false)
 const captchaEnabled = ref(false)
 const captchaUuid = ref('')
@@ -82,6 +103,18 @@ const form = reactive({
   password: '',
   code: '',
 })
+
+/** 浏览器自动填充经常只改 DOM、不触发 v-model，提交前从原生 input 再读一次 */
+function syncAutofillFromDom() {
+  const userEl = usernameInputRef.value?.input
+  const pwdEl = passwordInputRef.value?.input
+  if (userEl?.value != null && userEl.value !== form.username) {
+    form.username = userEl.value
+  }
+  if (pwdEl?.value != null && pwdEl.value !== form.password) {
+    form.password = pwdEl.value
+  }
+}
 
 const captchaImg = computed(() => {
   const raw = captchaRawImg.value
@@ -170,6 +203,8 @@ async function loadCaptcha() {
 }
 
 async function onSubmit() {
+  if (loading.value) return
+  syncAutofillFromDom()
   await formRef.value?.validate()
   loading.value = true
   try {
@@ -182,8 +217,12 @@ async function onSubmit() {
       payload.uuid = captchaUuid.value
     }
     await userStore.login(payload)
+    // 先拉用户信息，避免进首页后并行请求踩到空态
+    await userStore.fetchUserInfo()
     ElMessage.success('登录成功')
-    const redirect = route.query.redirect || '/'
+    const redirect = typeof route.query.redirect === 'string' && route.query.redirect
+      ? route.query.redirect
+      : '/'
     await router.replace(redirect)
   } catch {
     if (captchaEnabled.value) {
@@ -201,31 +240,90 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .login-page {
+  position: relative;
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #0f172a 0%, #1e3a5f 50%, #0f766e 100%);
+  padding: 24px;
+  background:
+    radial-gradient(1200px 600px at 20% -10%, var(--tf-primary-soft), transparent 60%),
+    radial-gradient(900px 500px at 90% 110%, var(--tf-primary-soft), transparent 55%),
+    var(--tf-bg-page);
+}
+
+.theme-fab {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--tf-border);
+  border-radius: 999px;
+  background: var(--tf-bg-glass);
+  backdrop-filter: saturate(180%) blur(16px);
+  color: var(--tf-text-secondary);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: color 0.2s var(--tf-ease), background-color 0.2s var(--tf-ease);
+
+  &:hover {
+    color: var(--tf-primary);
+    background: var(--tf-primary-soft);
+  }
 }
 
 .login-card {
-  width: min(400px, 92vw);
-  border: none;
+  width: min(420px, 92vw);
+  border: 1px solid var(--tf-border) !important;
+  border-radius: var(--tf-radius-lg) !important;
+  background: var(--tf-bg-surface) !important;
+  box-shadow: var(--tf-shadow-md);
+  padding: 12px 8px 8px;
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--tf-on-primary);
+    background: linear-gradient(145deg, var(--tf-primary), var(--tf-primary-hover));
+  }
 
   h1 {
-    margin: 0 0 8px;
+    margin: 0;
     font-size: 28px;
-    letter-spacing: 0.04em;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--tf-text-primary);
   }
 
   .hint {
-    margin: 0 0 24px;
-    color: #64748b;
-    font-size: 13px;
+    margin: 0 0 28px;
+    color: var(--tf-text-secondary);
+    font-size: 14px;
   }
 }
 
+.submit-btn {
+  width: 100%;
+  height: 44px;
+  font-size: 15px;
+  border-radius: 12px !important;
+}
+
 .reg-row {
-  margin-top: 12px;
+  margin-top: 14px;
   text-align: center;
 }
 
@@ -241,20 +339,20 @@ onMounted(() => {
 }
 
 .captcha-img {
-  height: 32px;
-  width: 96px;
-  border-radius: var(--el-border-radius-base, 4px);
-  border: 1px solid var(--el-border-color);
+  height: 40px;
+  width: 108px;
+  border-radius: var(--tf-radius-sm);
+  border: 1px solid var(--tf-border);
   cursor: pointer;
   object-fit: contain;
-  background: #fff;
+  background: var(--tf-bg-subtle);
   flex-shrink: 0;
   box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s var(--tf-ease), box-shadow 0.15s var(--tf-ease);
 
   &:hover {
-    border-color: var(--el-color-primary);
-    box-shadow: 0 0 0 1px var(--el-color-primary-light-7);
+    border-color: var(--tf-primary);
+    box-shadow: 0 0 0 3px var(--tf-primary-soft);
   }
 }
 </style>

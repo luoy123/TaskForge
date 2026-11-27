@@ -26,7 +26,7 @@
       <el-table-column prop="procInsId" label="流程实例" min-width="160" show-overflow-tooltip />
       <el-table-column prop="assignee" label="办理人" width="100" />
       <el-table-column prop="createTime" label="创建时间" width="180" />
-      <el-table-column label="操作" width="280" fixed="right">
+      <el-table-column label="操作" width="280">
         <template #default="{ row }">
           <el-button
             v-hasPermi="'workflow:task:complete'"

@@ -26,6 +26,6 @@ const meta = computed(() =>
 
 <style scoped>
 .none {
-  color: #cbd5e1;
+  color: var(--tf-text-muted);
 }
 </style>

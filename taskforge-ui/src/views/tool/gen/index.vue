@@ -31,7 +31,7 @@
       <el-table-column prop="packageName" label="包路径" min-width="190" show-overflow-tooltip />
       <el-table-column prop="createTime" label="导入时间" width="170" />
       <el-table-column prop="updateTime" label="更新时间" width="170" />
-      <el-table-column label="操作" width="260" fixed="right">
+      <el-table-column label="操作" width="260">
         <template #default="{ row }">
           <el-button v-hasPermi="'tool:gen:preview'" link type="primary" @click="handlePreview(row)">预览</el-button>
           <el-button v-hasPermi="'tool:gen:edit'" link type="primary" @click="openEdit(row)">编辑</el-button>

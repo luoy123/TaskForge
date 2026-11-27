@@ -34,7 +34,7 @@
           <el-tag v-if="row.stageId === currentStageId" size="small" type="success" class="cur">当前</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="200" fixed="right">
+      <el-table-column label="操作" width="200">
         <template #default="{ row }">
           <el-button
             v-hasPermi="'project:manage:edit'"
@@ -167,6 +167,6 @@ watch(
 .tip {
   margin-top: 10px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tf-text-muted);
 }
 </style>

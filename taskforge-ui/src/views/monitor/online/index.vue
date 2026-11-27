@@ -27,7 +27,7 @@
           {{ formatLoginTime(row.loginTime) }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="100" fixed="right">
+      <el-table-column label="操作" width="100">
         <template #default="{ row }">
           <el-button
             v-hasPermi="'monitor:online:forceLogout'"

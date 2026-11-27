@@ -20,7 +20,7 @@
       <el-table-column prop="code" label="编码" min-width="120" />
       <el-table-column prop="remark" label="备注" min-width="140" show-overflow-tooltip />
       <el-table-column prop="createTime" label="创建时间" width="170" />
-      <el-table-column label="操作" width="160" fixed="right">
+      <el-table-column label="操作" width="160">
         <template #default="{ row }">
           <el-button v-hasPermi="'workflow:category:edit'" link type="primary" @click="openDialog(row)">编辑</el-button>
           <el-button v-hasPermi="'workflow:category:remove'" link type="danger" @click="handleDelete(row)">删除</el-button>

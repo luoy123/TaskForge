@@ -16,14 +16,13 @@
         <el-option label="任务附件" value="task" />
         <el-option label="模板" value="template" />
       </el-select>
-      <el-upload
-        v-hasPermi="'project:file:upload'"
-        :show-file-list="false"
-        :http-request="handleUpload"
+      <TfFileButton
+        permi="project:file:upload"
+        type="primary"
+        label="上传附件"
         :disabled="!bizId"
-      >
-        <el-button type="primary" :disabled="!bizId">上传附件</el-button>
-      </el-upload>
+        @file="(f) => handleUpload({ file: f })"
+      />
       <el-button
         v-hasPermi="'project:file:queryFileList'"
         :disabled="!selectedIds.length"
@@ -44,7 +43,7 @@
       <el-table-column prop="extension" label="类型" width="70" />
       <el-table-column prop="nickName" label="上传人" width="90" />
       <el-table-column prop="createdTime" label="时间" width="150" />
-      <el-table-column label="操作" width="180" fixed="right">
+      <el-table-column label="操作" width="180">
         <template #default="{ row }">
           <el-button link type="primary" @click="handleDownload(row)">下载</el-button>
           <el-button
@@ -83,6 +82,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { deleteFile, downloadFile, listFile, renameFile, uploadFile, zipFiles } from '@/api/project/file'
 import { saveBlobResponse } from '@/utils/download'
+import TfFileButton from '@/components/TfFileButton.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },

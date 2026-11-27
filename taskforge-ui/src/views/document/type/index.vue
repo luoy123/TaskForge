@@ -22,7 +22,7 @@
       <el-table-column prop="typeName" label="类型名称" min-width="200" />
       <el-table-column prop="sort" label="排序" width="90" />
       <el-table-column prop="createdTime" label="创建时间" width="170" />
-      <el-table-column label="操作" width="220" fixed="right">
+      <el-table-column label="操作" width="220">
         <template #default="{ row }">
           <el-button v-hasPermi="'document:type:add'" link type="primary" @click="openDialog(null, row)">
             新增子级

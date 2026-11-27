@@ -23,7 +23,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="260" fixed="right">
+      <el-table-column label="操作" width="260">
         <template #default="{ row }">
           <el-button v-hasPermi="'system:role:edit'" link type="primary" @click="openDialog(row)">编辑</el-button>
           <el-button
@@ -468,7 +468,7 @@ onMounted(() => {
 .field-tip {
   margin-top: 6px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tf-text-muted);
   line-height: 1.4;
 }
 .auth-title {

@@ -36,7 +36,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="remark" label="备注" min-width="140" show-overflow-tooltip />
-      <el-table-column label="操作" width="200" fixed="right">
+      <el-table-column label="操作" width="200">
         <template #default="{ row }">
           <el-button v-hasPermi="'system:dict:query'" link @click="openDataDrawer(row)">数据</el-button>
           <el-button v-hasPermi="'system:dict:edit'" link type="primary" @click="openTypeDialog(row)">编辑</el-button>
@@ -98,7 +98,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="150">
           <template #default="{ row }">
             <el-button v-hasPermi="'system:dict:edit'" link type="primary" @click="openDataDialog(row)">编辑</el-button>
             <el-button v-hasPermi="'system:dict:remove'" link type="danger" @click="handleDeleteData(row)">删除</el-button>

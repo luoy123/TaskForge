@@ -34,7 +34,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="joinedTime" label="加入时间" width="150" />
-      <el-table-column label="操作" width="80" fixed="right">
+      <el-table-column label="操作" width="80">
         <template #default="{ row }">
           <el-button
             v-hasPermi="'project:member:removeMemberList'"

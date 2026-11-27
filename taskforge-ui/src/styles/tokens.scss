@@ -1,0 +1,124 @@
+/* Apple HIG design tokens — light (:root) / dark (html.dark) */
+
+:root {
+  --tf-primary: #0071e3;
+  --tf-primary-hover: #0077ed;
+  --tf-primary-soft: rgba(0, 113, 227, 0.1);
+  --tf-on-primary: #ffffff;
+  --tf-success: #34c759;
+  --tf-warning: #ff9f0a;
+  --tf-danger: #ff3b30;
+
+  --tf-bg-page: #f5f5f7;
+  --tf-bg-surface: #ffffff;
+  --tf-bg-subtle: #f2f2f7;
+  --tf-bg-elevated: #ffffff;
+  --tf-bg-glass: rgba(255, 255, 255, 0.78);
+
+  --tf-text-primary: #1d1d1f;
+  --tf-text-secondary: #6e6e73;
+  --tf-text-muted: #86868b;
+
+  --tf-border: rgba(0, 0, 0, 0.08);
+  --tf-border-subtle: rgba(0, 0, 0, 0.04);
+
+  --tf-radius-sm: 8px;
+  --tf-radius-md: 14px;
+  --tf-radius-lg: 18px;
+  --tf-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  --tf-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --tf-shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --tf-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.08);
+
+  --tf-aside-width: 240px;
+  --tf-aside-collapsed: 64px;
+  --tf-header-height: 56px;
+
+  /* Element Plus bridge */
+  --el-color-primary: var(--tf-primary);
+  --el-color-primary-light-3: #4d9aeb;
+  --el-color-primary-light-5: #80b8f1;
+  --el-color-primary-light-7: #b3d5f7;
+  --el-color-primary-light-8: #cce3fa;
+  --el-color-primary-light-9: #e6f1fc;
+  --el-color-primary-dark-2: #005bb5;
+  --el-color-success: var(--tf-success);
+  --el-color-warning: var(--tf-warning);
+  --el-color-danger: var(--tf-danger);
+  --el-bg-color: var(--tf-bg-surface);
+  --el-bg-color-page: var(--tf-bg-page);
+  --el-bg-color-overlay: var(--tf-bg-elevated);
+  --el-text-color-primary: var(--tf-text-primary);
+  --el-text-color-regular: var(--tf-text-primary);
+  --el-text-color-secondary: var(--tf-text-secondary);
+  --el-text-color-placeholder: var(--tf-text-muted);
+  --el-border-color: var(--tf-border);
+  --el-border-color-light: var(--tf-border-subtle);
+  --el-border-color-lighter: var(--tf-border-subtle);
+  --el-border-color-extra-light: var(--tf-border-subtle);
+  --el-fill-color: var(--tf-bg-subtle);
+  --el-fill-color-light: var(--tf-bg-subtle);
+  --el-fill-color-blank: var(--tf-bg-surface);
+  --el-mask-color: rgba(0, 0, 0, 0.35);
+  --el-box-shadow: var(--tf-shadow-sm);
+  --el-box-shadow-light: var(--tf-shadow-xs);
+  --el-border-radius-base: var(--tf-radius-sm);
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 999px;
+  --el-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+}
+
+html.dark {
+  --tf-primary: #0a84ff;
+  --tf-primary-hover: #409cff;
+  --tf-primary-soft: rgba(10, 132, 255, 0.16);
+  --tf-on-primary: #ffffff;
+  --tf-success: #30d158;
+  --tf-warning: #ff9f0a;
+  --tf-danger: #ff453a;
+
+  --tf-bg-page: #0c0c0e;
+  --tf-bg-surface: #1c1c1e;
+  --tf-bg-subtle: #2c2c2e;
+  --tf-bg-elevated: #2c2c2e;
+  --tf-bg-glass: rgba(28, 28, 30, 0.78);
+
+  --tf-text-primary: #f5f5f7;
+  --tf-text-secondary: #a1a1a6;
+  --tf-text-muted: #6e6e73;
+
+  --tf-border: rgba(255, 255, 255, 0.1);
+  --tf-border-subtle: rgba(255, 255, 255, 0.06);
+
+  --tf-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tf-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --tf-shadow-md: 0 12px 36px rgba(0, 0, 0, 0.45);
+
+  --el-color-primary: var(--tf-primary);
+  --el-color-primary-light-3: #3d9aff;
+  --el-color-primary-light-5: #5cabff;
+  --el-color-primary-light-7: #8cc4ff;
+  --el-color-primary-light-8: #a8d2ff;
+  --el-color-primary-light-9: #1a2a3d;
+  --el-color-primary-dark-2: #0066cc;
+  --el-color-success: var(--tf-success);
+  --el-color-warning: var(--tf-warning);
+  --el-color-danger: var(--tf-danger);
+  --el-bg-color: var(--tf-bg-surface);
+  --el-bg-color-page: var(--tf-bg-page);
+  --el-bg-color-overlay: var(--tf-bg-elevated);
+  --el-text-color-primary: var(--tf-text-primary);
+  --el-text-color-regular: var(--tf-text-primary);
+  --el-text-color-secondary: var(--tf-text-secondary);
+  --el-text-color-placeholder: var(--tf-text-muted);
+  --el-border-color: var(--tf-border);
+  --el-border-color-light: var(--tf-border-subtle);
+  --el-border-color-lighter: var(--tf-border-subtle);
+  --el-border-color-extra-light: var(--tf-border-subtle);
+  --el-fill-color: var(--tf-bg-subtle);
+  --el-fill-color-light: var(--tf-bg-subtle);
+  --el-fill-color-blank: var(--tf-bg-surface);
+  --el-mask-color: rgba(0, 0, 0, 0.55);
+}

@@ -38,7 +38,7 @@
           />
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="220" fixed="right">
+      <el-table-column label="操作" width="220">
         <template #default="{ row }">
           <el-button v-hasPermi="'monitor:job:changeStatus'" link type="primary" @click="handleRun(row)">执行</el-button>
           <el-button v-hasPermi="'monitor:job:edit'" link type="primary" @click="openDialog(row)">编辑</el-button>
@@ -108,7 +108,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="170" />
-        <el-table-column label="操作" width="80" fixed="right">
+        <el-table-column label="操作" width="80">
           <template #default="{ row }">
             <el-button v-hasPermi="'monitor:job:remove'" link type="danger" @click="handleDeleteLog(row)">删除</el-button>
           </template>

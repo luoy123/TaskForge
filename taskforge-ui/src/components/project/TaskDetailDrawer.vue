@@ -85,7 +85,7 @@
           </el-table-column>
           <el-table-column prop="workTime" label="小时" width="80" align="right" />
           <el-table-column prop="createdTime" label="登记时间" width="160" />
-          <el-table-column label="操作" width="70" fixed="right">
+          <el-table-column label="操作" width="70">
             <template #default="{ row }">
               <el-button
                 v-if="canDeleteWorkTime(row)"
@@ -339,12 +339,12 @@ watch(
 }
 .log-item .who {
   margin-left: 8px;
-  color: #64748b;
+  color: var(--tf-text-secondary);
   font-size: 13px;
 }
 .log-item .remark {
   margin-left: 8px;
-  color: #94a3b8;
+  color: var(--tf-text-muted);
   font-size: 12px;
 }
 .work-toolbar {
@@ -354,7 +354,7 @@ watch(
   margin-bottom: 12px;
 }
 .work-toolbar .unit {
-  color: #64748b;
+  color: var(--tf-text-secondary);
   font-size: 13px;
 }
 .work-footer {
@@ -363,7 +363,7 @@ watch(
   justify-content: space-between;
   margin-top: 12px;
   font-size: 13px;
-  color: #334155;
+  color: var(--tf-text-primary);
 }
 .log-item .content {
   margin: 6px 0 0;

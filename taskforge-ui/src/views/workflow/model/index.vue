@@ -13,14 +13,14 @@
         <el-button type="primary" @click="handleQuery">搜索</el-button>
         <el-button @click="resetQuery">重置</el-button>
         <el-button v-hasPermi="'workflow:model:save'" type="success" @click="openDialog()">新建</el-button>
-        <el-upload
-          v-hasPermi="'workflow:model:import'"
-          :show-file-list="false"
-          :before-upload="beforeImport"
+        <TfFileButton
+          permi="workflow:model:import"
           accept=".xml,.bpmn"
-        >
-          <el-button type="warning" plain>导入 XML</el-button>
-        </el-upload>
+          type="warning"
+          plain
+          label="导入 XML"
+          @file="beforeImport"
+        />
       </el-form-item>
     </el-form>
 
@@ -37,7 +37,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="lastUpdateTime" label="更新时间" width="170" />
-      <el-table-column label="操作" width="280" fixed="right">
+      <el-table-column label="操作" width="280">
         <template #default="{ row }">
           <el-button v-hasPermi="'workflow:model:query'" link type="primary" @click="openDialog(row)">编辑</el-button>
           <el-button v-hasPermi="'workflow:model:deploy'" link type="success" @click="handleDeploy(row)">部署</el-button>
@@ -118,6 +118,7 @@ import {
   saveModel,
 } from '@/api/workflow/model'
 import { saveBlobResponse } from '@/utils/download'
+import TfFileButton from '@/components/TfFileButton.vue'
 
 const loading = ref(false)
 const submitLoading = ref(false)

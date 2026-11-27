@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -44,6 +45,10 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity
                 .csrf(csrf -> csrf.disable())
+                // 允许同域 iframe（系统接口页嵌 Knife4j）；默认 DENY 会导致空白
+                .headers(h -> h.frameOptions(f -> f.sameOrigin()))
+                // JWT 无状态：对照 pmhub；若开 session，浏览器 JSESSIONID 会和 Token 抢 SecurityContext，出现「刚 getInfo 成功、下一个接口 401」
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
                 .logout(logout -> logout.logoutSuccessHandler(logoutSuccessHandler))
                 .authorizeHttpRequests(auth -> auth.requestMatchers(

@@ -200,18 +200,18 @@ defineExpose({ loadList })
 
 .item {
   padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--tf-radius-sm);
+  border: 1px solid var(--tf-border);
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s var(--tf-ease);
 
   &:hover {
-    background: #f8fafc;
+    background: var(--tf-bg-subtle);
   }
 
   &.unread {
-    background: #f0fdfa;
-    border-color: #99f6e4;
+    background: var(--tf-primary-soft);
+    border-color: transparent;
   }
 }
 
@@ -226,14 +226,14 @@ defineExpose({ loadList })
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #0f766e;
+  background: var(--tf-primary);
   flex-shrink: 0;
 }
 
 .title {
   flex: 1;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--tf-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -241,7 +241,7 @@ defineExpose({ loadList })
 
 .content {
   font-size: 13px;
-  color: #475569;
+  color: var(--tf-text-secondary);
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -252,6 +252,6 @@ defineExpose({ loadList })
 .meta {
   margin-top: 6px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tf-text-muted);
 }
 </style>

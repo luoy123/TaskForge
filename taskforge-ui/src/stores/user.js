@@ -25,8 +25,13 @@ export const useUserStore = defineStore('user', () => {
       body.uuid = payload.uuid
     }
     const { data: res } = await loginApi(body)
-    token.value = res.data.token
-    localStorage.setItem('Admin-Token', token.value)
+    const raw = res.data
+    const nextToken = typeof raw === 'string' ? raw : raw?.token
+    if (!nextToken) {
+      throw new Error('登录响应缺少 token')
+    }
+    token.value = nextToken
+    localStorage.setItem('Admin-Token', nextToken)
   }
 
   async function fetchUserInfo() {

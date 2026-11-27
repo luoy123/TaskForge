@@ -34,35 +34,15 @@ export const PROJECT_LIST_TYPE_BY_COMPONENT = {
 }
 
 /**
- * 【学员填写 R2】根据 component 字符串返回异步组件
+ * 根据 component 字符串返回异步组件。
  * @param {string} component 后端 RouterVo.component
- * @returns {() => Promise<any>}
- *
- * 规则：
- * 1) "Layout" → () => import('@/layout/index.vue')
- * 2) "ParentView" → () => import('@/layout/ParentView.vue')
- * 3) 其它：先查 COMPONENT_ALIAS，再拼 views 路径
- * 4) 找不到 → () => import('@/views/error/building.vue')
- *
- * glob 用法：
- *   const key = `../views/${path}.vue`
- *   return viewModules[key] || (() => import('@/views/error/building.vue'))
  */
 export function loadView(component) {
-  // ========== 【学员填写 R2】开始 ==========
-  // 在下面写（写完后删掉 throw）：
-  // if (component === 'Layout') return () => import('@/layout/index.vue')
-  // if (component === 'ParentView') return () => import('@/layout/ParentView.vue')
-  // const path = COMPONENT_ALIAS[component] || component
-  // const key = `../views/${path}.vue`
-  // return viewModules[key] || (() => import('@/views/error/building.vue'))
   if (component === 'Layout') return () => import('@/layout/index.vue')
   if (component === 'ParentView') return () => import('@/layout/ParentView.vue')
   const path = COMPONENT_ALIAS[component] || component
   const key = `../views/${path}.vue`
   return viewModules[key] || (() => import('@/views/error/building.vue'))
-
-  // ========== 【学员填写 R2】结束 ==========
 }
 
 /**

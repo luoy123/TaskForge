@@ -30,7 +30,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="180" fixed="right">
+      <el-table-column label="操作" width="180">
         <template #default="{ row }">
           <el-button v-hasPermi="'system:dept:edit'" link type="primary" @click="openDialog(row)">编辑</el-button>
           <el-button v-hasPermi="'system:dept:remove'" link type="danger" @click="handleDelete(row)">删除</el-button>
@@ -192,7 +192,7 @@ onMounted(() => {
 }
 .hint {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tf-text-muted);
   margin-top: 4px;
 }
 </style>

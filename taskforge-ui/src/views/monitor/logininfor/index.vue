@@ -43,7 +43,7 @@
       </el-table-column>
       <el-table-column prop="msg" label="消息" min-width="140" show-overflow-tooltip />
       <el-table-column prop="loginTime" label="登录时间" width="170" />
-      <el-table-column label="操作" width="90" fixed="right">
+      <el-table-column label="操作" width="90">
         <template #default="{ row }">
           <el-button
             v-hasPermi="'monitor:logininfor:remove'"

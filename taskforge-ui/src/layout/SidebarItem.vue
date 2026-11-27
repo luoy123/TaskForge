@@ -3,6 +3,7 @@
   <template v-if="!item.hidden">
     <el-sub-menu v-if="hasChildren" :index="resolvePath(item.path)">
       <template #title>
+        <el-icon><Menu /></el-icon>
         <span>{{ item.meta?.title || item.name }}</span>
       </template>
       <SidebarItem
@@ -13,6 +14,7 @@
       />
     </el-sub-menu>
     <el-menu-item v-else :index="resolvePath(item.path)">
+      <el-icon><Document /></el-icon>
       <span>{{ item.meta?.title || item.name }}</span>
     </el-menu-item>
   </template>

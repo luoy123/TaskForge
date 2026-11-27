@@ -9,15 +9,12 @@
         <el-button @click="resetQuery">重置</el-button>
         <el-button v-hasPermi="'system:user:add'" type="success" @click="openDialog()">新增</el-button>
         <el-button v-hasPermi="'system:user:export'" @click="handleExport">导出</el-button>
-        <el-upload
-          v-hasPermi="'system:user:import'"
-          :show-file-list="false"
-          :http-request="handleImport"
+        <TfFileButton
+          permi="system:user:import"
           accept=".xlsx,.xls"
-          style="display: inline-block; margin-left: 8px"
-        >
-          <el-button type="warning">导入</el-button>
-        </el-upload>
+          label="导入"
+          @file="(f) => handleImport({ file: f })"
+        />
       </el-form-item>
     </el-form>
 
@@ -33,7 +30,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="180" fixed="right">
+      <el-table-column label="操作" width="180">
         <template #default="{ row }">
           <el-button v-hasPermi="'system:user:edit'" link type="primary" @click="openDialog(row)">编辑</el-button>
           <el-button v-hasPermi="'system:user:remove'" link type="danger" @click="handleDelete(row)">删除</el-button>
@@ -94,6 +91,7 @@ import {
   updateUser,
 } from '@/api/system/user'
 import { saveBlobResponse } from '@/utils/download'
+import TfFileButton from '@/components/TfFileButton.vue'
 
 const loading = ref(false)
 const submitLoading = ref(false)

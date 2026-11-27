@@ -38,7 +38,7 @@
       <el-table-column prop="projectName" label="项目" min-width="140" show-overflow-tooltip />
       <el-table-column prop="fileName" label="附件" width="140" show-overflow-tooltip />
       <el-table-column prop="createdTime" label="创建时间" width="170" />
-      <el-table-column label="操作" width="220" fixed="right">
+      <el-table-column label="操作" width="220">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row)">详情</el-button>
           <el-button v-hasPermi="'document:data:edit'" link type="primary" @click="openDialog(row)">
@@ -345,7 +345,7 @@ onMounted(async () => {
 .content {
   white-space: pre-wrap;
   word-break: break-word;
-  background: #f8fafc;
+  background: var(--tf-bg-subtle);
   padding: 8px 10px;
   border-radius: 6px;
   font-family: inherit;

@@ -11,14 +11,12 @@
       </el-breadcrumb>
       <div class="actions">
         <el-button v-hasPermi="'public:file:mkdir'" type="success" @click="openMkdir">新建文件夹</el-button>
-        <el-upload
-          v-hasPermi="'public:file:upload'"
-          :show-file-list="false"
-          :http-request="handleUpload"
-          style="display: inline-block; margin-left: 8px"
-        >
-          <el-button type="primary">上传</el-button>
-        </el-upload>
+        <TfFileButton
+          permi="public:file:upload"
+          type="primary"
+          label="上传"
+          @file="(f) => handleUpload({ file: f })"
+        />
         <el-button style="margin-left: 8px" @click="loadLinks">我的分享</el-button>
       </div>
     </div>
@@ -41,7 +39,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="createTime" label="时间" width="170" />
-      <el-table-column label="操作" width="300" fixed="right">
+      <el-table-column label="操作" width="300">
         <template #default="{ row }">
           <el-button
             v-if="row.fileType === 0"
@@ -105,6 +103,7 @@ import {
 } from '@/api/public/file'
 import { createPublicLink, disablePublicLink, listPublicLink } from '@/api/public/link'
 import { saveBlobResponse } from '@/utils/download'
+import TfFileButton from '@/components/TfFileButton.vue'
 
 const loading = ref(false)
 const tableData = ref([])

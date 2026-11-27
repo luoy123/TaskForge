@@ -11,6 +11,10 @@
 - **当前步骤**：拍板 X 范围（一次一题）→ 再开 X1 基础设施  
 - **写到哪**：计划草稿已落；pmhub 单体里几乎无可抄实现，按 TaskForge 自接。  
 - **卡住的点**：等你确认首版范围（部署位置 / 先做哪块 / 大模型选哪家等）。
+- **顺手修**（2026-11-27）：服务监控/进首页被踢登录 —— `TokenService` 静态 JWTSigner（Mac 非线程安全）并发验签失败；已改为每次新建 signer + Security `STATELESS` + 动态路由挂到 RootLayout。
+- **前端 UI**（2026-11-27）：Apple HIG 全站美化 + 浅/深色主题已落地，`npm run build` 通过；计划见 [20-ui-redesign-cursor.md](./frontend/20-ui-redesign-cursor.md)。
+- **前端卡顿/体验**（2026-11-27）：`v-hasPermi` 改 `display:none`（禁 `removeChild`）；全站去掉表格 `fixed="right"`；任务列表操作列收束为「详情/编辑 + 更多」；WS 重连耗尽提示。
+- **系统接口 + 体验收尾**（2026-11-27）：补 `tool/swagger/index` iframe→Knife4j；下拉菜单懒挂载；`TfFileButton` 替代易重复的 el-upload；vite 拆 vue/element chunk。
 
 ## 已完成
 

@@ -35,8 +35,17 @@ service.interceptors.response.use(
     if (res.code !== 200) {
       ElMessage.error(res.message || '请求失败')
       if (res.code === 401) {
-        localStorage.removeItem('Admin-Token')
-        window.location.href = '/login'
+        // 并发请求可能同时 401：只处理一次，避免连清 token / 连跳登录
+        if (!window.__tf_401_handling) {
+          window.__tf_401_handling = true
+          localStorage.removeItem('Admin-Token')
+          if (!window.location.pathname.endsWith('/login')) {
+            const redirect = encodeURIComponent(window.location.pathname + window.location.search)
+            window.location.href = `/login?redirect=${redirect}`
+          } else {
+            window.__tf_401_handling = false
+          }
+        }
       }
       return Promise.reject(new Error(res.message || '请求失败'))
     }

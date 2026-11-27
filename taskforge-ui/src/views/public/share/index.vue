@@ -53,32 +53,35 @@ async function handleDownload() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #f1f5f9, #e2e8f0);
+  background: var(--tf-bg-page);
 }
 .card {
   width: min(420px, 92vw);
   padding: 36px 28px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  border-radius: var(--tf-radius-lg);
+  background: var(--tf-bg-surface);
+  border: 1px solid var(--tf-border);
+  box-shadow: var(--tf-shadow-md);
   text-align: center;
 }
 h1 {
   margin: 0 0 8px;
   font-size: 22px;
+  color: var(--tf-text-primary);
+  letter-spacing: -0.02em;
 }
 .tip {
-  color: #64748b;
+  color: var(--tf-text-secondary);
   margin: 0 0 20px;
 }
 .token {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tf-text-muted);
   word-break: break-all;
   margin-bottom: 16px;
 }
 .err {
-  color: #dc2626;
+  color: var(--tf-danger);
   margin-top: 14px;
 }
 </style>

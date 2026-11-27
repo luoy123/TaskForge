@@ -1,0 +1,193 @@
+/* Element Plus Apple-ization */
+
+.el-button {
+  --el-border-radius-base: 10px;
+  font-weight: 500;
+  transition: background-color 0.2s var(--tf-ease), border-color 0.2s var(--tf-ease),
+    color 0.2s var(--tf-ease), box-shadow 0.2s var(--tf-ease), transform 0.15s var(--tf-ease);
+
+  &--primary {
+    --el-button-bg-color: var(--tf-primary);
+    --el-button-border-color: var(--tf-primary);
+    --el-button-hover-bg-color: var(--tf-primary-hover);
+    --el-button-hover-border-color: var(--tf-primary-hover);
+  }
+
+  &.is-circle {
+    border-radius: 999px;
+  }
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: var(--tf-radius-sm) !important;
+  box-shadow: 0 0 0 1px var(--tf-border) inset !important;
+  transition: box-shadow 0.2s var(--tf-ease);
+
+  &:hover {
+    box-shadow: 0 0 0 1px var(--tf-text-muted) inset !important;
+  }
+
+  &.is-focus,
+  &:focus {
+    box-shadow: 0 0 0 2px var(--tf-primary-soft), 0 0 0 1px var(--tf-primary) inset !important;
+  }
+}
+
+.el-card {
+  --el-card-border-color: var(--tf-border);
+  --el-card-bg-color: var(--tf-bg-surface);
+  border-radius: var(--tf-radius-md) !important;
+  box-shadow: var(--tf-shadow-sm);
+  overflow: hidden;
+
+  .el-card__header {
+    border-bottom-color: var(--tf-border-subtle);
+    padding: 14px 18px;
+    font-weight: 600;
+    color: var(--tf-text-primary);
+  }
+
+  .el-card__body {
+    padding: 18px;
+  }
+}
+
+.el-dialog {
+  --el-dialog-border-radius: 16px;
+  --el-dialog-bg-color: var(--tf-bg-elevated);
+  box-shadow: var(--tf-shadow-md);
+
+  .el-dialog__header {
+    padding: 18px 20px 12px;
+  }
+
+  .el-dialog__title {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .el-dialog__body {
+    padding: 8px 20px 20px;
+  }
+}
+
+.el-drawer {
+  --el-drawer-bg-color: var(--tf-bg-elevated);
+
+  .el-drawer__header {
+    margin-bottom: 12px;
+    color: var(--tf-text-primary);
+    font-weight: 600;
+  }
+}
+
+.el-table {
+  --el-table-bg-color: var(--tf-bg-surface);
+  --el-table-tr-bg-color: var(--tf-bg-surface);
+  --el-table-header-bg-color: var(--tf-bg-subtle);
+  --el-table-row-hover-bg-color: var(--tf-primary-soft);
+  --el-table-border-color: var(--tf-border-subtle);
+  --el-table-text-color: var(--tf-text-primary);
+  --el-table-header-text-color: var(--tf-text-secondary);
+  border-radius: var(--tf-radius-md);
+  border: 1px solid var(--tf-border);
+  width: 100%;
+
+  th.el-table__cell {
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .el-table__cell {
+    padding: 12px 0;
+  }
+
+  .el-table__row {
+    height: 48px;
+  }
+
+  /*
+   * 取消 sticky 固定列：在侧栏布局的窄内容区里，fixed=right 会盖住手机号等列，
+   * 点击像失灵/卡死。改为普通列，由外层横向滚动查看。
+   */
+  .el-table__header th.el-table-fixed-column--right,
+  .el-table__header th.el-table-fixed-column--left,
+  .el-table__body td.el-table-fixed-column--right,
+  .el-table__body td.el-table-fixed-column--left,
+  .el-table__footer td.el-table-fixed-column--right,
+  .el-table__footer td.el-table-fixed-column--left {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+  }
+}
+
+.el-pagination {
+  --el-pagination-button-bg-color: transparent;
+  --el-pagination-hover-color: var(--tf-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.el-tabs__item {
+  font-weight: 500;
+  color: var(--tf-text-secondary);
+  transition: color 0.2s var(--tf-ease);
+
+  &.is-active {
+    color: var(--tf-primary);
+    font-weight: 600;
+  }
+}
+
+.el-tabs__active-bar {
+  background-color: var(--tf-primary);
+  height: 2px;
+  border-radius: 2px;
+}
+
+.el-menu {
+  border-right: none !important;
+  background: transparent !important;
+}
+
+.el-tag {
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.el-message-box,
+.el-notification {
+  border-radius: var(--tf-radius-md) !important;
+  border: 1px solid var(--tf-border) !important;
+  box-shadow: var(--tf-shadow-md) !important;
+  background: var(--tf-bg-elevated) !important;
+}
+
+.el-dropdown-menu {
+  border-radius: var(--tf-radius-sm) !important;
+  border: 1px solid var(--tf-border) !important;
+  box-shadow: var(--tf-shadow-md) !important;
+  background: var(--tf-bg-elevated) !important;
+  padding: 6px !important;
+
+  .el-dropdown-menu__item {
+    border-radius: 6px;
+  }
+}
+
+.el-empty__description p {
+  color: var(--tf-text-muted);
+}
+
+.el-alert {
+  border-radius: var(--tf-radius-sm);
+}
+
+.el-descriptions {
+  --el-descriptions-table-border: 1px solid var(--tf-border);
+  --el-descriptions-item-bordered-label-background: var(--tf-bg-subtle);
+}

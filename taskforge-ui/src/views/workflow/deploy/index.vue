@@ -25,7 +25,7 @@
       <el-table-column prop="runningCount" label="运行中" width="90" />
       <el-table-column prop="formNames" label="表单快照" min-width="120" show-overflow-tooltip />
       <el-table-column prop="deploymentTime" label="部署时间" width="170" />
-      <el-table-column label="操作" width="260" fixed="right">
+      <el-table-column label="操作" width="260">
         <template #default="{ row }">
           <el-button
             v-hasPermi="'workflow:deploy:state'"

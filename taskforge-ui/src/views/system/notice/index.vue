@@ -40,7 +40,7 @@
       </el-table-column>
       <el-table-column prop="createBy" label="创建者" width="110" />
       <el-table-column prop="createTime" label="创建时间" width="170" />
-      <el-table-column label="操作" width="160" fixed="right">
+      <el-table-column label="操作" width="160">
         <template #default="{ row }">
           <el-button v-hasPermi="'system:notice:edit'" link type="primary" @click="openDialog(row)">编辑</el-button>
           <el-button v-hasPermi="'system:notice:remove'" link type="danger" @click="handleDelete(row)">删除</el-button>

@@ -11,7 +11,7 @@
       <el-table-column prop="businessKey" label="业务主键" min-width="160" show-overflow-tooltip />
       <el-table-column prop="procInsId" label="实例 ID" min-width="160" show-overflow-tooltip />
       <el-table-column prop="createTime" label="创建时间" width="170" />
-      <el-table-column label="操作" width="100" fixed="right">
+      <el-table-column label="操作" width="100">
         <template #default="{ row }">
           <el-button
             v-hasPermi="'workflow:process:claim'"

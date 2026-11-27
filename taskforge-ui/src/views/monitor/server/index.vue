@@ -170,7 +170,7 @@ onMounted(() => {
   margin-bottom: 12px;
 }
 .hint {
-  color: #94a3b8;
+  color: var(--tf-text-muted);
   font-size: 13px;
 }
 .card {

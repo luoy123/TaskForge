@@ -16,7 +16,7 @@
       <el-table-column prop="formName" label="表单名称" min-width="160" />
       <el-table-column prop="remark" label="备注" min-width="140" show-overflow-tooltip />
       <el-table-column prop="createTime" label="创建时间" width="170" />
-      <el-table-column label="操作" width="160" fixed="right">
+      <el-table-column label="操作" width="160">
         <template #default="{ row }">
           <el-button v-hasPermi="'workflow:form:edit'" link type="primary" @click="openDialog(row)">编辑</el-button>
           <el-button v-hasPermi="'workflow:form:remove'" link type="danger" @click="handleDelete(row)">删除</el-button>

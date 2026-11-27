@@ -49,69 +49,65 @@
       <el-table-column prop="stageName" label="阶段" width="120" />
       <el-table-column prop="nickName" label="负责人" width="120" />
       <el-table-column prop="createdTime" label="创建时间" width="180" />
-      <el-table-column label="操作" width="570" fixed="right">
+      <el-table-column label="操作" width="280">
         <template #default="{ row }">
-          <el-button link type="primary" @click="goTasks(row)">任务</el-button>
-          <el-button
-            v-hasPermi="'project:stage:list'"
-            link
-            type="primary"
-            @click="openStages(row)"
-          >阶段</el-button>
-          <el-button
-            v-hasPermi="'project:member:list'"
-            link
-            type="primary"
-            @click="openMembers(row)"
-          >成员</el-button>
-          <el-button
-            v-hasPermi="'project:file:queryFileList'"
-            link
-            type="primary"
-            @click="openFiles(row)"
-          >附件</el-button>
-          <el-button
-            v-hasPermi="'project:manage:edit'"
-            link
-            type="primary"
-            @click="openDialog(row)"
-          >编辑</el-button>
-          <el-button
-            v-if="!row.collected"
-            v-hasPermi="'project:manage:collect'"
-            link
-            type="warning"
-            @click="handleCollect(row)"
-          >收藏</el-button>
-          <el-button
-            v-else
-            v-hasPermi="'project:manage:cancelCollect'"
-            link
-            type="info"
-            @click="handleCancelCollect(row)"
-          >取消收藏</el-button>
-          <el-button
-            v-if="query.type !== 'recycle'"
-            v-hasPermi="'project:manage:approve'"
-            link
-            type="success"
-            :disabled="String(row.approved) === '0'"
-            @click="openApprove(row)"
-          >发起审批</el-button>
-          <el-button
-            v-if="query.type !== 'recycle'"
-            v-hasPermi="'project:manage:archive'"
-            link
-            type="warning"
-            @click="handleArchive(row)"
-          >归档</el-button>
-          <el-button
-            v-if="query.type !== 'recycle'"
-            v-hasPermi="'project:manage:delete'"
-            link
-            type="danger"
-            @click="handleDelete(row)"
-          >删除</el-button>
+          <div class="ops-row">
+            <el-button link type="primary" @click="goTasks(row)">任务</el-button>
+            <el-button
+              v-hasPermi="'project:manage:edit'"
+              link
+              type="primary"
+              @click="openDialog(row)"
+            >编辑</el-button>
+            <el-button
+              v-if="query.type !== 'recycle'"
+              v-hasPermi="'project:manage:approve'"
+              link
+              type="success"
+              :disabled="String(row.approved) === '0'"
+              @click="openApprove(row)"
+            >发起审批</el-button>
+            <el-dropdown
+              trigger="click"
+              teleported
+              @visible-change="(v) => setMoreOpen(row.projectId, v)"
+            >
+              <el-button link type="primary">更多</el-button>
+              <template #dropdown>
+                <!-- 仅展开时挂载菜单，避免每行 Teleport 常驻 DOM -->
+                <el-dropdown-menu v-if="moreOpen[row.projectId]">
+                  <el-dropdown-item
+                    v-if="authHasPermi('project:stage:list')"
+                    @click="openStages(row)"
+                  >阶段</el-dropdown-item>
+                  <el-dropdown-item
+                    v-if="authHasPermi('project:member:list')"
+                    @click="openMembers(row)"
+                  >成员</el-dropdown-item>
+                  <el-dropdown-item
+                    v-if="authHasPermi('project:file:queryFileList')"
+                    @click="openFiles(row)"
+                  >附件</el-dropdown-item>
+                  <el-dropdown-item
+                    v-if="!row.collected && authHasPermi('project:manage:collect')"
+                    @click="handleCollect(row)"
+                  >收藏</el-dropdown-item>
+                  <el-dropdown-item
+                    v-if="row.collected && authHasPermi('project:manage:cancelCollect')"
+                    @click="handleCancelCollect(row)"
+                  >取消收藏</el-dropdown-item>
+                  <el-dropdown-item
+                    v-if="query.type !== 'recycle' && authHasPermi('project:manage:archive')"
+                    @click="handleArchive(row)"
+                  >归档</el-dropdown-item>
+                  <el-dropdown-item
+                    v-if="query.type !== 'recycle' && authHasPermi('project:manage:delete')"
+                    @click="handleDelete(row)"
+                  >删除</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
         </template>
       </el-table-column>
       <template #empty>
@@ -199,6 +195,7 @@ import MemberDrawer from '@/components/project/MemberDrawer.vue'
 import StageDrawer from '@/components/project/StageDrawer.vue'
 import ApprovalTag from '@/components/workflow/ApprovalTag.vue'
 import ApproveStartDialog from '@/components/workflow/ApproveStartDialog.vue'
+import { authHasPermi } from '@/utils/auth'
 import { PROJECT_LIST_TYPE_BY_COMPONENT } from '@/utils/permission'
 
 const route = useRoute()
@@ -226,6 +223,12 @@ const activeStageCode = ref(null)
 const approveVisible = ref(false)
 const approveBizId = ref('')
 const approveBizLabel = ref('')
+/** 行「更多」下拉：只在展开时挂载菜单 */
+const moreOpen = ref({})
+
+function setMoreOpen(id, open) {
+  moreOpen.value = { ...moreOpen.value, [id]: open }
+}
 
 const query = reactive({
   pageNum: 1,
