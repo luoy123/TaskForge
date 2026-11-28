@@ -137,32 +137,68 @@
         limit 1
     </select>
 
+    <sql id="taskScopeFilter">
+        <if test="scope == 'today'">
+            and pt.begin_time &gt;= #{todayStart}
+            and pt.begin_time &lt; #{todayEnd}
+        </if>
+        <if test="scope == 'overdue'">
+            and pt.close_time &lt; #{now}
+            and (pt.status is null or pt.status != #{finishedStatus})
+        </if>
+    </sql>
+
+    <select id="queryMyProjectTaskList" resultType="com.zhq.taskforge.project.domain.vo.task.TaskResVO">
+        select pt.id as taskId, pt.project_id, p.project_name, pt.status, pt.task_priority, pt.task_name,
+               pt.begin_time, pt.close_time, pt.created_time, ps.stage_name, su.nick_name
+        from pmhub_project_task pt
+                 inner join pmhub_project p on p.id = pt.project_id and p.deleted = 0
+                 left join pmhub_project_stage ps on pt.project_stage_id = ps.id
+                 left join sys_user su on su.user_id = pt.user_id
+        where pt.deleted = 0
+          and exists (
+              select 1 from pmhub_project_member pm
+              where pm.pt_id = pt.project_id
+                and pm.type = 'project'
+                and pm.user_id = #{userId}
+          )
+        <if test="projectId != null and projectId != ''">
+            and pt.project_id = #{projectId}
+        </if>
+        <include refid="taskScopeFilter"/>
+        order by pt.created_time desc
+    </select>
+
     <select id = "queryMyExecutedTaskList" resultType="com.zhq.taskforge.project.domain.vo.task.TaskResVO">
         select pt.id as taskId, pt.project_id, p.project_name, pt.status, pt.task_priority, pt.task_name,
-           pt.created_time, ps.stage_name
+           pt.begin_time, pt.close_time, pt.created_time, ps.stage_name, su.nick_name
     from pmhub_project_task pt
              left join pmhub_project p on p.id = pt.project_id
              left join pmhub_project_stage ps on pt.project_stage_id = ps.id
+             left join sys_user su on su.user_id = pt.user_id
     where pt.deleted = 0
     and pt.user_id = #{userId}
     <if test="projectId != null and projectId != ''">
         and pt.project_id = #{projectId}
     </if>
+    <include refid="taskScopeFilter"/>
     order by pt.created_time desc
     </select>
 
     
     <select id = "queryMyCreatedTaskList" resultType="com.zhq.taskforge.project.domain.vo.task.TaskResVO">
         select pt.id as taskId, pt.project_id, p.project_name, pt.status, pt.task_priority, pt.task_name,
-           pt.created_time, ps.stage_name
+           pt.begin_time, pt.close_time, pt.created_time, ps.stage_name, su.nick_name
     from pmhub_project_task pt
              left join pmhub_project p on p.id = pt.project_id
              left join pmhub_project_stage ps on pt.project_stage_id = ps.id
+             left join sys_user su on su.user_id = pt.user_id
     where pt.deleted = 0
     and pt.created_by = #{userName}
     <if test="projectId != null and projectId != ''">
         and pt.project_id = #{projectId}
     </if>
+    <include refid="taskScopeFilter"/>
     order by pt.created_time desc
     </select>
 

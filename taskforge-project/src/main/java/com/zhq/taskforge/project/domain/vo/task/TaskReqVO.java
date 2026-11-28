@@ -48,11 +48,17 @@ public class TaskReqVO {
 
     /**
      * 我的任务列表类型
+     * 0 = 参与项目下的全部任务（与首页 KPI 口径一致）
      * 1 = 我执行的（user_id = 当前用户）
-     * 3 = 我创建的 (create_by = 当前用户名)
+     * 3 = 我创建的 (created_by = 当前用户名)
      * 不传默认为1
      */
     private Integer type;
+
+    /**
+     * 时间/状态钻取维度（可选）：all 全部 | today 今日任务 | overdue 逾期任务
+     */
+    private String scope;
 
     /** 任务类型 id，可空 */
     private String taskTypeId;

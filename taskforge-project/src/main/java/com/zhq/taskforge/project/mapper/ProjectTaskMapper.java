@@ -57,18 +57,40 @@ public interface ProjectTaskMapper extends BaseMapper<ProjectTask> {
         String selectApproved(@Param("extraId") String extraId, @Param("type") String type);
 
         /**
-         * 查询当前用户执行的任务刘表
+         * 查询当前用户参与项目下的任务列表（支持 all / today / overdue 钻取，与首页 KPI 口径一致）
+         */
+        IPage<TaskResVO> queryMyProjectTaskList(Page<TaskResVO> page,
+                        @Param("projectId") String projectId,
+                        @Param("userId") Long userId,
+                        @Param("scope") String scope,
+                        @Param("todayStart") java.time.LocalDateTime todayStart,
+                        @Param("todayEnd") java.time.LocalDateTime todayEnd,
+                        @Param("now") java.time.LocalDateTime now,
+                        @Param("finishedStatus") Integer finishedStatus);
+
+        /**
+         * 查询当前用户执行的任务列表
          */
         IPage<TaskResVO> queryMyExecutedTaskList(Page<TaskResVO> page,
                         @Param("projectId") String projectId,
-                        @Param("userId") Long userId);
+                        @Param("userId") Long userId,
+                        @Param("scope") String scope,
+                        @Param("todayStart") java.time.LocalDateTime todayStart,
+                        @Param("todayEnd") java.time.LocalDateTime todayEnd,
+                        @Param("now") java.time.LocalDateTime now,
+                        @Param("finishedStatus") Integer finishedStatus);
 
         /**
          * 查询当前用户创建的任务列表
          */
         IPage<TaskResVO> queryMyCreatedTaskList(Page<TaskResVO> page,
                         @Param("projectId") String projectId,
-                        @Param("userName") String userName);
+                        @Param("userName") String userName,
+                        @Param("scope") String scope,
+                        @Param("todayStart") java.time.LocalDateTime todayStart,
+                        @Param("todayEnd") java.time.LocalDateTime todayEnd,
+                        @Param("now") java.time.LocalDateTime now,
+                        @Param("finishedStatus") Integer finishedStatus);
 
         /**
          * 进行中的任务

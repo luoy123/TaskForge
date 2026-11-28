@@ -499,12 +499,29 @@ public class ProjectTaskServiceImpl implements IProjectTaskService {
         long pageSize = req.getPageSize() == null ? 10L : req.getPageSize();
         Page<TaskResVO> page = new Page<TaskResVO>(pageNum, pageSize);
         int type = req.getType() == null ? 1 : req.getType();
+        String scope = StringUtils.hasText(req.getScope()) ? req.getScope().trim().toLowerCase() : "all";
+        if (!"all".equals(scope) && !"today".equals(scope) && !"overdue".equals(scope)) {
+            throw new ServiceException("不支持的任务筛选维度：" + scope);
+        }
+
+        LocalDateTime todayStart = LocalDate.now().atStartOfDay();
+        LocalDateTime todayEnd = todayStart.plusDays(1);
+        LocalDateTime now = LocalDateTime.now();
+        Integer finishedStatus = ProjectTaskStatusEnum.FINISHED.getStatus();
 
         IPage<TaskResVO> result;
-        if (type == 3) {
-            result = projectTaskMapper.queryMyCreatedTaskList(page, req.getProjectId(), SecurityUtils.getUsername());
+        if (type == 0) {
+            result = projectTaskMapper.queryMyProjectTaskList(
+                    page, req.getProjectId(), SecurityUtils.getUserId(),
+                    scope, todayStart, todayEnd, now, finishedStatus);
+        } else if (type == 3) {
+            result = projectTaskMapper.queryMyCreatedTaskList(
+                    page, req.getProjectId(), SecurityUtils.getUsername(),
+                    scope, todayStart, todayEnd, now, finishedStatus);
         } else if (type == 1) {
-            result = projectTaskMapper.queryMyExecutedTaskList(page, req.getProjectId(), SecurityUtils.getUserId());
+            result = projectTaskMapper.queryMyExecutedTaskList(
+                    page, req.getProjectId(), SecurityUtils.getUserId(),
+                    scope, todayStart, todayEnd, now, finishedStatus);
         } else {
             throw new ServiceException("不支持的任务列表类型：" + type);
         }

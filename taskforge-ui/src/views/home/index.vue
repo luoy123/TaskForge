@@ -430,7 +430,7 @@ const cards = computed(() => {
       progress: healthRate.value,
       icon: 'List',
       tone: 'indigo',
-      to: myTaskRoute.value,
+      to: { path: myTaskRoute.value, query: { type: '0', scope: 'all' } },
     },
     {
       key: 'today',
@@ -440,7 +440,7 @@ const cards = computed(() => {
       progress: todayPct,
       icon: 'Calendar',
       tone: 'green',
-      to: myTaskRoute.value,
+      to: { path: myTaskRoute.value, query: { type: '0', scope: 'today' } },
     },
     {
       key: 'overdue',
@@ -450,7 +450,7 @@ const cards = computed(() => {
       progress: overduePct,
       icon: 'Warning',
       tone: overdue > 0 ? 'red' : 'orange',
-      to: myTaskRoute.value,
+      to: { path: myTaskRoute.value, query: { type: '0', scope: 'overdue' } },
     },
   ]
 })
