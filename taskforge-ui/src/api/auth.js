@@ -24,3 +24,8 @@ export function getRouters() {
 export function register(data) {
   return request.post('/register', data)
 }
+
+/** POST /logout → 清理后端 Redis 会话 */
+export function logout() {
+  return request.post('/logout', null, { silent: true })
+}

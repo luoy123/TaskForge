@@ -12,6 +12,7 @@
         v-model="uploadType"
         style="width: 120px"
         size="default"
+        @change="onUploadTypeChange"
       >
         <el-option label="任务附件" value="task" />
         <el-option label="模板" value="template" />
@@ -112,9 +113,10 @@ async function getList() {
   }
   loading.value = true
   try {
+    const activeType = props.fileType === 'task' ? uploadType.value : props.fileType
     const { data: res } = await listFile({
       id: props.bizId,
-      type: props.fileType,
+      type: activeType,
       pageNum: query.pageNum,
       pageSize: query.pageSize,
     })
@@ -123,6 +125,12 @@ async function getList() {
   } finally {
     loading.value = false
   }
+}
+
+function onUploadTypeChange() {
+  query.pageNum = 1
+  selectedIds.value = []
+  getList()
 }
 
 function onSelectionChange(rows) {

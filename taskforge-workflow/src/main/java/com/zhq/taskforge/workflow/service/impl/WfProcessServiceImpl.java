@@ -254,6 +254,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     public List<WfTaskVo> todoList() {
         String userId = String.valueOf(SecurityUtils.getUserId());
         List<Task> tasks = taskService.createTaskQuery().taskAssignee(userId).orderByTaskCreateTime().desc().list();
+        Map<String, String> nameCache = new HashMap<>();
         return tasks.stream().map(task -> {
             WfTaskVo vo = new WfTaskVo();
             vo.setTaskId(task.getId());
@@ -267,6 +268,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                 vo.setBusinessKey(pi.getBusinessKey());
             }
             vo.setAssignee(task.getAssignee());
+            vo.setAssigneeName(resolveAssigneeName(task.getAssignee(), nameCache));
             vo.setCreateTime(task.getCreateTime());
             return vo;
         }).collect(Collectors.toList());
@@ -279,6 +281,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                 .taskAssignee(userId)
                 .orderByHistoricTaskInstanceEndTime().desc()
                 .list();
+        Map<String, String> nameCache = new HashMap<>();
         return tasks.stream().map(task -> {
             WfTaskVo vo = new WfTaskVo();
             vo.setTaskId(task.getId());
@@ -292,9 +295,24 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                 vo.setBusinessKey(hi.getBusinessKey());
             }
             vo.setAssignee(task.getAssignee());
+            vo.setAssigneeName(resolveAssigneeName(task.getAssignee(), nameCache));
             vo.setCreateTime(task.getCreateTime());
             vo.setFinishTime(task.getEndTime());
             return vo;
         }).collect(Collectors.toList());
+    }
+
+    private String resolveAssigneeName(String assignee, Map<String, String> cache) {
+        if (assignee == null || assignee.isBlank()) {
+            return null;
+        }
+        return cache.computeIfAbsent(assignee, key -> {
+            try {
+                String name = wfTaskProcessMapper.selectUserDisplayName(Long.valueOf(key.trim()));
+                return (name != null && !name.isBlank()) ? name : key;
+            } catch (NumberFormatException e) {
+                return key;
+            }
+        });
     }
 }

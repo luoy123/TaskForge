@@ -59,7 +59,7 @@
               <el-button link type="primary" @click="openDetail(row)">详情</el-button>
               <el-button
                 v-if="row.status === 4"
-                v-hasPermi="'project:task:claim'"
+                v-hasPermi="['project:task:claim', 'project:task:edit']"
                 link
                 type="warning"
                 @click="handleClaim(row)"
@@ -175,6 +175,7 @@
       :task-id="detailTaskId"
       :project-id="projectId"
       :task-name="detailTaskName"
+      @changed="getList"
     />
     <ApproveStartDialog
       v-model="approveVisible"

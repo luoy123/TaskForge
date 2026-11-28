@@ -201,6 +201,11 @@ public class ProjectServiceImpl implements IProjectService {
         }
         project.setId(project.getProjectId());
 
+        Project existing = projectMapper.selectById(project.getId());
+        if (existing == null) {
+            throw new ServiceException("项目不存在或已在回收站，无法编辑");
+        }
+
         if (project.getProjectType() != null) {
             project.setType(project.getProjectType());
         }
@@ -330,6 +335,9 @@ public class ProjectServiceImpl implements IProjectService {
     public void collect(String projectId) {
         if (projectId == null || projectId.isBlank()) {
             throw new ServiceException("项目ID不能为空");
+        }
+        if (projectMapper.selectById(projectId) == null) {
+            throw new ServiceException("项目不存在或已在回收站，无法收藏");
         }
         LambdaQueryWrapper<ProjectCollection> qw = new LambdaQueryWrapper<>();
         qw.eq(ProjectCollection::getProjectId, projectId)

@@ -138,9 +138,10 @@
     </select>
 
     <select id = "queryMyExecutedTaskList" resultType="com.zhq.taskforge.project.domain.vo.task.TaskResVO">
-        select pt.id as taskId, pt.project_id, pt.status, pt.task_name,
+        select pt.id as taskId, pt.project_id, p.project_name, pt.status, pt.task_priority, pt.task_name,
            pt.created_time, ps.stage_name
     from pmhub_project_task pt
+             left join pmhub_project p on p.id = pt.project_id
              left join pmhub_project_stage ps on pt.project_stage_id = ps.id
     where pt.deleted = 0
     and pt.user_id = #{userId}
@@ -152,9 +153,10 @@
 
     
     <select id = "queryMyCreatedTaskList" resultType="com.zhq.taskforge.project.domain.vo.task.TaskResVO">
-        select pt.id as taskId, pt.project_id, pt.status, pt.task_name,
+        select pt.id as taskId, pt.project_id, p.project_name, pt.status, pt.task_priority, pt.task_name,
            pt.created_time, ps.stage_name
     from pmhub_project_task pt
+             left join pmhub_project p on p.id = pt.project_id
              left join pmhub_project_stage ps on pt.project_stage_id = ps.id
     where pt.deleted = 0
     and pt.created_by = #{userName}

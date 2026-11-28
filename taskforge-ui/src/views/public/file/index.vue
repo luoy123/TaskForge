@@ -17,7 +17,7 @@
           label="上传"
           @file="(f) => handleUpload({ file: f })"
         />
-        <el-button style="margin-left: 8px" @click="loadLinks">我的分享</el-button>
+        <el-button v-hasPermi="'public:link:list'" style="margin-left: 8px" @click="loadLinks">我的分享</el-button>
       </div>
     </div>
 

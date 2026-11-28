@@ -33,4 +33,7 @@ public interface WfTaskProcessMapper extends BaseMapper<WfTaskProcess> {
 
     @Update("update pmhub_project_task set status = #{status} where id = #{taskId}")
     Integer updateTaskStatus(@Param("taskId") String taskId, @Param("status") Integer status);
+
+    @Select("select coalesce(nullif(nick_name, ''), user_name) from sys_user where user_id = #{userId} limit 1")
+    String selectUserDisplayName(@Param("userId") Long userId);
 }

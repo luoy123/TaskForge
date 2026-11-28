@@ -509,9 +509,10 @@ public class ProjectTaskServiceImpl implements IProjectTaskService {
             throw new ServiceException("不支持的任务列表类型：" + type);
         }
 
-        // sql中存放的是字符1234等，但是通常前端需要展示文字，所以需要手动添加。
+        // sql中存放的是数字状态/优先级，需要补齐前端展示文案
         for (TaskResVO vo : result.getRecords()) {
             vo.setStatusName(ProjectTaskStatusEnum.getStatusNameByStatus(vo.getStatus()));
+            vo.setPriorityName(ProjectTaskPriorityEnum.getStatusNameByStatus(vo.getTaskPriority()));
         }
         return result;
 
@@ -590,25 +591,64 @@ public class ProjectTaskServiceImpl implements IProjectTaskService {
     @Override
     public ProjectStatisticsResVO statistics() {
         ProjectStatisticsResVO vo = new ProjectStatisticsResVO();
+        Long currentUserId = SecurityUtils.getUserId();
 
-        LambdaQueryWrapper<Project> pq = new LambdaQueryWrapper<Project>();
-        pq.eq(Project::getDeleted, 0);
-        vo.setProjectNum(projectMapper.selectCount(pq));
+        // 与首页「最近参与项目」保持同一口径：仅统计当前用户参与且未删除的项目及其下任务
+        List<ProjectMember> memberships = projectMemberMapper.selectList(
+                new LambdaQueryWrapper<ProjectMember>()
+                        .eq(ProjectMember::getType, ProjectStatusEnum.PROJECT.getStatusName())
+                        .eq(ProjectMember::getUserId, currentUserId));
+        if (memberships == null || memberships.isEmpty()) {
+            vo.setProjectNum(0L);
+            vo.setTaskNum(0L);
+            vo.setTodayTaskNum(0L);
+            vo.setOverdueTaskNum(0L);
+            return vo;
+        }
+        List<String> myProjectIds = memberships.stream()
+                .map(ProjectMember::getPtId)
+                .filter(StringUtils::hasText)
+                .distinct()
+                .toList();
+        if (myProjectIds.isEmpty()) {
+            vo.setProjectNum(0L);
+            vo.setTaskNum(0L);
+            vo.setTodayTaskNum(0L);
+            vo.setOverdueTaskNum(0L);
+            return vo;
+        }
+
+        List<Project> activeProjects = projectMapper.selectList(
+                new LambdaQueryWrapper<Project>()
+                        .in(Project::getId, myProjectIds)
+                        .eq(Project::getDeleted, 0));
+        List<String> activeProjectIds = activeProjects.stream()
+                .map(Project::getId)
+                .toList();
+        vo.setProjectNum((long) activeProjectIds.size());
+        if (activeProjectIds.isEmpty()) {
+            vo.setTaskNum(0L);
+            vo.setTodayTaskNum(0L);
+            vo.setOverdueTaskNum(0L);
+            return vo;
+        }
 
         LambdaQueryWrapper<ProjectTask> tq = new LambdaQueryWrapper<ProjectTask>();
-        tq.eq(ProjectTask::getDeleted, 0);
+        tq.eq(ProjectTask::getDeleted, 0).in(ProjectTask::getProjectId, activeProjectIds);
         vo.setTaskNum(projectTaskMapper.selectCount(tq));
 
         LocalDateTime start = LocalDate.now().atStartOfDay();// 今天的00：00：00
         LocalDateTime end = start.plusDays(1);
         LambdaQueryWrapper<ProjectTask> today = new LambdaQueryWrapper<ProjectTask>();
         today.eq(ProjectTask::getDeleted, 0)
+                .in(ProjectTask::getProjectId, activeProjectIds)
                 .ge(ProjectTask::getBeginTime, start)
                 .lt(ProjectTask::getBeginTime, end);
         vo.setTodayTaskNum(projectTaskMapper.selectCount(today));
 
         LambdaQueryWrapper<ProjectTask> overdue = new LambdaQueryWrapper<ProjectTask>();
         overdue.eq(ProjectTask::getDeleted, 0)
+                .in(ProjectTask::getProjectId, activeProjectIds)
                 .lt(ProjectTask::getCloseTime, LocalDateTime.now())
                 .ne(ProjectTask::getStatus, ProjectTaskStatusEnum.FINISHED.getStatus());
         vo.setOverdueTaskNum(projectTaskMapper.selectCount(overdue));

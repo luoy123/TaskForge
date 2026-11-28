@@ -61,9 +61,19 @@ public class SysUserServiceImpl
         }
 
         if (sysUser != null) {
-            // 根据用户名查询
-            if (StringUtils.isNotEmpty(sysUser.getUserName())) {
-                qw.like(SysUser::getUserName, sysUser.getUserName());
+            boolean hasUserName = StringUtils.isNotEmpty(sysUser.getUserName());
+            boolean hasNickName = StringUtils.isNotEmpty(sysUser.getNickName());
+            if (hasUserName && hasNickName && sysUser.getUserName().equals(sysUser.getNickName())) {
+                // 统一关键词搜索：同时匹配登录名或中文昵称（供拉成员/选审批人/转办弹窗使用）
+                String kw = sysUser.getUserName();
+                qw.and(w -> w.like(SysUser::getUserName, kw).or().like(SysUser::getNickName, kw));
+            } else {
+                if (hasUserName) {
+                    qw.like(SysUser::getUserName, sysUser.getUserName());
+                }
+                if (hasNickName) {
+                    qw.like(SysUser::getNickName, sysUser.getNickName());
+                }
             }
             // 根据状态查询
             if (sysUser.getStatus() != null) {

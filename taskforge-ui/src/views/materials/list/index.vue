@@ -43,6 +43,7 @@
             v-hasPermi="'materials:scrap:start'"
             link
             type="warning"
+            :disabled="Number(row.baseStorehouseCount) <= 0"
             @click="openScrap(row)"
           >报废</el-button>
           <el-button
@@ -149,7 +150,7 @@
           <el-input-number
             v-model="scrapForm.quantity"
             :min="0.001"
-            :max="Number(scrapForm.stock) || undefined"
+            :max="Math.max(Number(scrapForm.stock) || 0, 0.001)"
             :precision="3"
             controls-position="right"
             style="width: 100%"
@@ -411,6 +412,11 @@ function openScrap(row) {
 
 async function submitScrap() {
   await scrapFormRef.value.validate()
+  const stockNum = Number(scrapForm.stock) || 0
+  if (stockNum <= 0 || Number(scrapForm.quantity) > stockNum) {
+    ElMessage.warning('当前库存不足，无法发起报废')
+    return
+  }
   scrapLoading.value = true
   try {
     const { data: res } = await startScrap({

@@ -150,7 +150,7 @@ function handleQuery() {
 }
 
 function resetQuery() {
-  query.status = 3
+  query.status = undefined
   handleQuery()
 }
 

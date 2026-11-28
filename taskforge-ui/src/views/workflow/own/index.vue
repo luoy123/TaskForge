@@ -9,7 +9,9 @@
       <el-table-column prop="procDefName" label="流程" min-width="140" />
       <el-table-column prop="businessKey" label="业务主键" min-width="160" show-overflow-tooltip />
       <el-table-column prop="currentNodeName" label="当前节点" min-width="120" />
-      <el-table-column prop="currentAssignee" label="办理人" width="100" />
+      <el-table-column label="办理人" width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.currentAssigneeName || row.currentAssignee || '-' }}</template>
+      </el-table-column>
       <el-table-column prop="status" label="状态" width="100">
         <template #default="{ row }">
           <el-tag :type="statusType(row.status)" size="small">{{ row.status }}</el-tag>
@@ -53,7 +55,7 @@
         <el-descriptions-item label="业务主键">{{ detail.businessKey }}</el-descriptions-item>
         <el-descriptions-item label="状态">{{ detail.status }}</el-descriptions-item>
         <el-descriptions-item label="当前节点">{{ detail.currentNodeName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="办理人">{{ detail.currentAssignee || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="办理人">{{ detail.currentAssigneeName || detail.currentAssignee || '-' }}</el-descriptions-item>
         <el-descriptions-item label="删除原因">{{ detail.deleteReason || '-' }}</el-descriptions-item>
         <el-descriptions-item label="开始">{{ detail.startTime }}</el-descriptions-item>
         <el-descriptions-item label="结束">{{ detail.endTime || '-' }}</el-descriptions-item>

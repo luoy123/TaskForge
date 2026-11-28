@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getInfo, login as loginApi } from '@/api/auth'
+import { getInfo, login as loginApi, logout as logoutApi } from '@/api/auth'
 import { usePermissionStore } from '@/stores/permission'
 
 export const useUserStore = defineStore('user', () => {
@@ -50,7 +50,14 @@ export const useUserStore = defineStore('user', () => {
     avatar.value = url || ''
   }
 
-  function logout() {
+  async function logout() {
+    if (token.value) {
+      try {
+        await logoutApi()
+      } catch {
+        // 令牌已失效或网络异常时仍继续清理本地状态
+      }
+    }
     try {
       usePermissionStore().resetRoutes()
     } catch {

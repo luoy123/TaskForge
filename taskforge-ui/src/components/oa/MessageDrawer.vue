@@ -135,7 +135,7 @@ async function navigateByMessage(item) {
     }
     if (type === 'approve_pass' || type === 'approve_reject') {
       visible.value = false
-      await router.push(resolveWorkflowPath(['finished']))
+      await router.push(resolveWorkflowPath(['own', 'finished']))
       return
     }
     ElMessage.info('暂无跳转规则')

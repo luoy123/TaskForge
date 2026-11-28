@@ -29,6 +29,9 @@ public class WfInstanceVo {
     /** 进行中才有，多个办理人用逗号拼 */
     private String currentAssignee;
 
+    /** 进行中才有，多个办理人昵称用逗号拼 */
+    private String currentAssigneeName;
+
     /** 进行中 / 已完成 / 已驳回 / 已取消 */
     private String status;
 

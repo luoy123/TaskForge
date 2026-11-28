@@ -52,61 +52,69 @@
       <el-table-column label="操作" width="280">
         <template #default="{ row }">
           <div class="ops-row">
-            <el-button link type="primary" @click="goTasks(row)">任务</el-button>
-            <el-button
-              v-hasPermi="'project:manage:edit'"
-              link
-              type="primary"
-              @click="openDialog(row)"
-            >编辑</el-button>
-            <el-button
-              v-if="query.type !== 'recycle'"
-              v-hasPermi="'project:manage:approve'"
-              link
-              type="success"
-              :disabled="String(row.approved) === '0'"
-              @click="openApprove(row)"
-            >发起审批</el-button>
-            <el-dropdown
-              trigger="click"
-              teleported
-              @visible-change="(v) => setMoreOpen(row.projectId, v)"
-            >
-              <el-button link type="primary">更多</el-button>
-              <template #dropdown>
-                <!-- 仅展开时挂载菜单，避免每行 Teleport 常驻 DOM -->
-                <el-dropdown-menu v-if="moreOpen[row.projectId]">
-                  <el-dropdown-item
-                    v-if="authHasPermi('project:stage:list')"
-                    @click="openStages(row)"
-                  >阶段</el-dropdown-item>
-                  <el-dropdown-item
-                    v-if="authHasPermi('project:member:list')"
-                    @click="openMembers(row)"
-                  >成员</el-dropdown-item>
-                  <el-dropdown-item
-                    v-if="authHasPermi('project:file:queryFileList')"
-                    @click="openFiles(row)"
-                  >附件</el-dropdown-item>
-                  <el-dropdown-item
-                    v-if="!row.collected && authHasPermi('project:manage:collect')"
-                    @click="handleCollect(row)"
-                  >收藏</el-dropdown-item>
-                  <el-dropdown-item
-                    v-if="row.collected && authHasPermi('project:manage:cancelCollect')"
-                    @click="handleCancelCollect(row)"
-                  >取消收藏</el-dropdown-item>
-                  <el-dropdown-item
-                    v-if="query.type !== 'recycle' && authHasPermi('project:manage:archive')"
-                    @click="handleArchive(row)"
-                  >归档</el-dropdown-item>
-                  <el-dropdown-item
-                    v-if="query.type !== 'recycle' && authHasPermi('project:manage:delete')"
-                    @click="handleDelete(row)"
-                  >删除</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+            <template v-if="query.type === 'recycle'">
+              <span class="recycle-readonly">已删除</span>
+            </template>
+            <template v-else>
+              <el-button link type="primary" @click="goTasks(row)">任务</el-button>
+              <el-button
+                v-hasPermi="'project:manage:edit'"
+                link
+                type="primary"
+                @click="openDialog(row)"
+              >编辑</el-button>
+              <el-button
+                v-hasPermi="'project:manage:approve'"
+                link
+                type="success"
+                :disabled="String(row.approved) === '0'"
+                @click="openApprove(row)"
+              >发起审批</el-button>
+              <el-dropdown
+                trigger="click"
+                teleported
+                @visible-change="(v) => setMoreOpen(row.projectId, v)"
+              >
+                <el-button link type="primary">更多</el-button>
+                <template #dropdown>
+                  <!-- 仅展开时挂载菜单，避免每行 Teleport 常驻 DOM -->
+                  <el-dropdown-menu v-if="moreOpen[row.projectId]">
+                    <el-dropdown-item
+                      v-if="authHasPermi('project:stage:list')"
+                      @click="openStages(row)"
+                    >阶段</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="authHasPermi('project:member:list')"
+                      @click="openMembers(row)"
+                    >成员</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="authHasPermi('project:file:queryFileList')"
+                      @click="openFiles(row)"
+                    >附件</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="!row.collected && authHasPermi('project:manage:collect')"
+                      @click="handleCollect(row)"
+                    >收藏</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="row.collected && authHasPermi('project:manage:cancelCollect')"
+                      @click="handleCancelCollect(row)"
+                    >取消收藏</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="!isArchived(row) && authHasPermi('project:manage:archive')"
+                      @click="handleArchive(row)"
+                    >归档</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="isArchived(row) && authHasPermi('project:manage:cancelArchive')"
+                      @click="handleCancelArchive(row)"
+                    >取消归档</el-dropdown-item>
+                    <el-dropdown-item
+                      v-if="authHasPermi('project:manage:delete')"
+                      @click="handleDelete(row)"
+                    >删除</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </template>
           </div>
         </template>
       </el-table-column>
@@ -184,6 +192,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   addProject,
   archiveProject,
+  cancelArchiveProject,
   cancelCollectProject,
   collectProject,
   delProject,
@@ -362,11 +371,22 @@ async function handleDelete(row) {
   getList()
 }
 
+function isArchived(row) {
+  return Number(row?.archived) === 1 || Number(row?.status) === 2
+}
+
 /** 二次确认后调 archiveProject({ projectId }) */
 async function handleArchive(row) {
   await ElMessageBox.confirm(`确定归档「${row.projectName}」吗？`, '提示', { type: 'warning' })
   await archiveProject({ projectId: row.projectId })
   ElMessage.success('已归档')
+  getList()
+}
+
+async function handleCancelArchive(row) {
+  await ElMessageBox.confirm(`确定取消归档「${row.projectName}」吗？`, '提示', { type: 'warning' })
+  await cancelArchiveProject({ projectId: row.projectId })
+  ElMessage.success('已取消归档')
   getList()
 }
 
@@ -394,6 +414,7 @@ watch(
   () => route.meta?.component,
   () => {
     syncTypeFromMenu()
+    query.keyword = ''
     query.pageNum = 1
     getList()
   },
@@ -401,6 +422,10 @@ watch(
 </script>
 
 <style scoped>
+.recycle-readonly {
+  font-size: 12px;
+  color: var(--tf-text-muted);
+}
 .page {
   display: flex;
   flex-direction: column;

@@ -1,6 +1,8 @@
 package com.zhq.taskforge.workflow.service.impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -20,6 +22,7 @@ import com.zhq.taskforge.workflow.domain.WfCancel;
 import com.zhq.taskforge.workflow.domain.vo.WfInstanceVo;
 import com.zhq.taskforge.workflow.factory.FlowServiceFactory;
 import com.zhq.taskforge.workflow.mapper.WfCancelMapper;
+import com.zhq.taskforge.workflow.mapper.WfTaskProcessMapper;
 import com.zhq.taskforge.workflow.service.IWfInstanceService;
 import com.zhq.taskforge.workflow.support.WfBizStatusSync;
 
@@ -44,6 +47,9 @@ public class WfInstanceServiceImpl extends FlowServiceFactory implements IWfInst
     @Autowired
     private WfBizStatusSync wfBizStatusSync;
 
+    @Autowired
+    private WfTaskProcessMapper wfTaskProcessMapper;
+
     @Override
     public Page<WfInstanceVo> myList(Long pageNum, Long pageSize) {
         HistoricProcessInstanceQuery query = historyService.createHistoricProcessInstanceQuery()
@@ -57,7 +63,8 @@ public class WfInstanceServiceImpl extends FlowServiceFactory implements IWfInst
         }
         int offset = (int) ((pageNum - 1) * pageSize);
         List<HistoricProcessInstance> list = query.listPage(offset, pageSize.intValue());
-        page.setRecords(list.stream().map(this::toVo).collect(Collectors.toList()));
+        Map<String, String> nameCache = new HashMap<>();
+        page.setRecords(list.stream().map(hi -> toVo(hi, nameCache)).collect(Collectors.toList()));
         return page;
     }
 
@@ -79,7 +86,7 @@ public class WfInstanceServiceImpl extends FlowServiceFactory implements IWfInst
         if (!involved) {
             throw new ServiceException("无权查看该流程");
         }
-        return toVo(hi);
+        return toVo(hi, new HashMap<>());
     }
 
     @Override
@@ -106,7 +113,7 @@ public class WfInstanceServiceImpl extends FlowServiceFactory implements IWfInst
         wfBizStatusSync.onRejected(procInsId);
     }
 
-    private WfInstanceVo toVo(HistoricProcessInstance hi) {
+    private WfInstanceVo toVo(HistoricProcessInstance hi, Map<String, String> nameCache) {
         WfInstanceVo vo = new WfInstanceVo();
         vo.setProcInsId(hi.getId());
         vo.setProcDefId(hi.getProcessDefinitionId());
@@ -121,8 +128,12 @@ public class WfInstanceServiceImpl extends FlowServiceFactory implements IWfInst
         if (hi.getEndTime() == null) {
             List<Task> tasks = taskService.createTaskQuery().processInstanceId(hi.getId()).list();
             vo.setCurrentNodeName(tasks.stream().map(Task::getName).distinct().collect(Collectors.joining(",")));
-            vo.setCurrentAssignee(tasks.stream().map(Task::getAssignee).filter(Objects::nonNull)
-                    .distinct().collect(Collectors.joining(",")));
+            List<String> assignees = tasks.stream().map(Task::getAssignee).filter(Objects::nonNull)
+                    .distinct().collect(Collectors.toList());
+            vo.setCurrentAssignee(String.join(",", assignees));
+            vo.setCurrentAssigneeName(assignees.stream()
+                    .map(id -> resolveAssigneeName(id, nameCache))
+                    .collect(Collectors.joining(",")));
             vo.setStatus(STATUS_RUNNING);
         } else if (hi.getDeleteReason() == null) {
             vo.setStatus(STATUS_FINISHED);
@@ -132,6 +143,20 @@ public class WfInstanceServiceImpl extends FlowServiceFactory implements IWfInst
             vo.setStatus(STATUS_REJECTED);
         }
         return vo;
+    }
+
+    private String resolveAssigneeName(String assignee, Map<String, String> cache) {
+        if (assignee == null || assignee.isBlank()) {
+            return "";
+        }
+        return cache.computeIfAbsent(assignee, key -> {
+            try {
+                String name = wfTaskProcessMapper.selectUserDisplayName(Long.valueOf(key.trim()));
+                return (name != null && !name.isBlank()) ? name : key;
+            } catch (NumberFormatException e) {
+                return key;
+            }
+        });
     }
 
     private String currentUserId() {

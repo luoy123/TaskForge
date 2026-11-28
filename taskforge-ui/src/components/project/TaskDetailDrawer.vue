@@ -154,7 +154,7 @@ const props = defineProps({
   taskName: { type: String, default: '' },
 })
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'changed'])
 
 const drawerTitle = computed(() => (props.taskName ? `任务 · ${props.taskName}` : '任务详情'))
 
@@ -247,6 +247,7 @@ async function submitChild() {
     ElMessage.success('子任务已创建')
     childName.value = ''
     await loadChildren()
+    emit('changed')
   } finally {
     childLoading.value = false
   }

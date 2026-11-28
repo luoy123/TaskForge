@@ -24,7 +24,9 @@
       <el-table-column prop="taskName" label="节点" min-width="120" />
       <el-table-column prop="businessKey" label="业务主键" min-width="160" show-overflow-tooltip />
       <el-table-column prop="procInsId" label="流程实例" min-width="160" show-overflow-tooltip />
-      <el-table-column prop="assignee" label="办理人" width="100" />
+      <el-table-column label="办理人" width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.assigneeName || row.assignee || '-' }}</template>
+      </el-table-column>
       <el-table-column prop="createTime" label="创建时间" width="180" />
       <el-table-column label="操作" width="280">
         <template #default="{ row }">
@@ -235,6 +237,7 @@ async function searchUser(keyword) {
       pageNum: 1,
       pageSize: 20,
       userName: keyword || undefined,
+      nickName: keyword || undefined,
     })
     userOptions.value = res.data?.records || []
   } finally {

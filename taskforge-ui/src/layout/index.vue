@@ -219,10 +219,9 @@ function onUserCommand(cmd) {
   if (cmd === 'logout') onLogout()
 }
 
-function onLogout() {
+async function onLogout() {
   closeWs()
-  permissionStore.resetRoutes()
-  userStore.logout()
+  await userStore.logout()
   router.push('/login')
 }
 </script>

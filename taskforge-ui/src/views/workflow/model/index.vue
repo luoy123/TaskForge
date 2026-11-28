@@ -39,7 +39,7 @@
       <el-table-column prop="lastUpdateTime" label="更新时间" width="170" />
       <el-table-column label="操作" width="280">
         <template #default="{ row }">
-          <el-button v-hasPermi="'workflow:model:query'" link type="primary" @click="openDialog(row)">编辑</el-button>
+          <el-button v-hasPermi="'workflow:model:save'" link type="primary" @click="openDialog(row)">编辑</el-button>
           <el-button v-hasPermi="'workflow:model:deploy'" link type="success" @click="handleDeploy(row)">部署</el-button>
           <el-button v-hasPermi="'workflow:model:export'" link @click="handleExport(row)">导出</el-button>
           <el-button v-hasPermi="'workflow:model:remove'" link type="danger" @click="handleDelete(row)">删除</el-button>
