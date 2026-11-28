@@ -27,6 +27,9 @@ jobs:
           cache: npm
           cache-dependency-path: taskforge-ui/package-lock.json
 
+      - name: Run Unit Tests
+        run: mvn -B -pl taskforge-oa,taskforge-generator,taskforge-system -am test
+
       - name: Build Backend JAR
         run: mvn -B -pl taskforge-admin -am clean package -DskipTests
 

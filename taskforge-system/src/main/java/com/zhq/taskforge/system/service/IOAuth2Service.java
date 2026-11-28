@@ -13,13 +13,13 @@ public interface IOAuth2Service {
 
     boolean checkClientSecret(String clientId, String clientSecret);
 
-    /** 写入 Redis，5 分钟；返回 code */
-    String createCode(Long userId);
+    /** 写入 Redis（绑定 clientId 与 userId，有效期 5 分钟）；返回 code */
+    String createCode(Long userId, String clientId);
 
     /**
-     * 读取并删除 code。
+     * 读取并删除 code（一次性生效），同时校验 clientId 与颁发时一致。
      *
-     * @return userId；无效/过期返回 null
+     * @return userId；无效/过期/clientId 不匹配返回 null
      */
-    Long consumeCode(String code);
+    Long consumeCode(String code, String clientId);
 }

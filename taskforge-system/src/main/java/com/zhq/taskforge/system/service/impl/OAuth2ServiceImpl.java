@@ -81,31 +81,42 @@ public class OAuth2ServiceImpl implements IOAuth2Service {
     }
 
     @Override
-    public String createCode(Long userId) {
+    public String createCode(Long userId, String clientId) {
         if (userId == null) {
             throw new ServiceException("用户未登录");
         }
+        if (!StringUtils.hasText(clientId)) {
+            throw new ServiceException("clientId 不能为空");
+        }
         String code = IdUtil.fastSimpleUUID();
-        redisCache.setCacheObject(CODE_KEY + code, userId, CODE_TTL_MINUTES, TimeUnit.MINUTES);
+        String payload = clientId + ":" + userId;
+        redisCache.setCacheObject(CODE_KEY + code, payload, CODE_TTL_MINUTES, TimeUnit.MINUTES);
         return code;
     }
 
     @Override
-    public Long consumeCode(String code) {
-        if (!StringUtils.hasText(code)) {
+    public Long consumeCode(String code, String clientId) {
+        if (!StringUtils.hasText(code) || !StringUtils.hasText(clientId)) {
             return null;
         }
         String key = CODE_KEY + code;
         Object raw = redisCache.getCacheObject(key);
+        // 无论 clientId 是否匹配，授权码均立即失效，防止重放或跨客户端试探
         redisCache.deleteCacheObject(key);
         if (raw == null) {
             return null;
         }
-        if (raw instanceof Number number) {
-            return number.longValue();
+        String value = String.valueOf(raw);
+        int sep = value.lastIndexOf(':');
+        if (sep <= 0 || sep >= value.length() - 1) {
+            return null;
+        }
+        String boundClientId = value.substring(0, sep);
+        if (!clientId.equals(boundClientId)) {
+            return null;
         }
         try {
-            return Long.parseLong(String.valueOf(raw));
+            return Long.parseLong(value.substring(sep + 1));
         } catch (NumberFormatException e) {
             return null;
         }

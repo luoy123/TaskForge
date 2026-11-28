@@ -83,7 +83,7 @@ public class OAuth2Controller {
             return R.ok(data);
         }
 
-        String code = oauth2Service.createCode(userId);
+        String code = oauth2Service.createCode(userId, clientId);
         StringBuilder redirect = new StringBuilder(client.getRedirectUri())
                 .append(client.getRedirectUri().contains("?") ? "&" : "?")
                 .append("code=").append(code);
@@ -127,7 +127,7 @@ public class OAuth2Controller {
             throw new ServiceException("客户端密钥错误");
         }
 
-        Long userId = oauth2Service.consumeCode(body.getCode());
+        Long userId = oauth2Service.consumeCode(body.getCode(), body.getClientId());
         if (userId == null) {
             throw new ServiceException("授权码无效或已过期");
         }

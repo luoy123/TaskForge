@@ -16,9 +16,8 @@ import org.springframework.stereotype.Component;
 
 import com.alibaba.fastjson2.JSON;
 import com.zhq.taskforge.oa.config.RocketMqProperties;
-import com.zhq.taskforge.oa.domain.MessageOutbox;
+import com.zhq.taskforge.oa.domain.SiteMessage;
 import com.zhq.taskforge.oa.domain.dto.SiteMessagePayload;
-import com.zhq.taskforge.oa.mapper.MessageOutboxMapper;
 import com.zhq.taskforge.oa.service.IMessageOutboxService;
 import com.zhq.taskforge.oa.service.impl.DbMessageSender;
 import com.zhq.taskforge.oa.service.impl.WxMessageSender;
@@ -42,9 +41,6 @@ public class SiteMessageConsumer implements InitializingBean, DisposableBean {
 
     @Autowired
     private IMessageOutboxService outboxService;
-
-    @Autowired
-    private MessageOutboxMapper outboxMapper;
 
     @Autowired(required = false)
     private WxMessageSender wxMessageSender;
@@ -72,18 +68,16 @@ public class SiteMessageConsumer implements InitializingBean, DisposableBean {
                     log.warn("非法站内信消息，跳过 msgId={}, body={}", msg.getMsgId(), json);
                     continue;
                 }
-                MessageOutbox row = outboxMapper.selectById(p.getOutboxId());
-                if (row != null && Integer.valueOf(MessageOutbox.DONE).equals(row.getStatus())) {
-                    log.debug("幂等跳过已 DONE 消息 outboxId={}", p.getOutboxId());
+                SiteMessage saved = outboxService.consumeOnce(p);
+                if (saved == null) {
+                    log.debug("幂等跳过已消费或无需落库消息 outboxId={}", p.getOutboxId());
                     continue;
                 }
-                dbMessageSender.send(
-                        p.getUserId(), p.getTitle(), p.getContent(),
-                        p.getBizType(), p.getBizId());
+                // 事务已提交，再执行 WebSocket 与企业微信旁路推送（两者内部均已兜底异常）
+                dbMessageSender.pushRealtime(saved);
                 if (wxMessageSender != null) {
                     wxMessageSender.pushWeCom(p.getUserId(), p.getTitle(), p.getContent());
                 }
-                outboxService.markDone(p.getOutboxId());
             } catch (Exception e) {
                 int attempt = msg.getReconsumeTimes() + 1;
                 String err = e.getMessage() != null ? e.getMessage() : e.toString();

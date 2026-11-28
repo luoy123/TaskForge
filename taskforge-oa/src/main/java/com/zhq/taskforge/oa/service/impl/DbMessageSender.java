@@ -32,9 +32,19 @@ public class DbMessageSender implements MessageSender {
 
     @Override
     public void send(Long userId, String title, String content, String bizType, String bizId) {
+        SiteMessage msg = saveOnly(userId, title, content, bizType, bizId);
+        if (msg != null) {
+            pushRealtime(msg);
+        }
+    }
+
+    /**
+     * 仅落库站内信，不做外部推送；供 Outbox 消费事务内与 markDone 原子提交。
+     */
+    public SiteMessage saveOnly(Long userId, String title, String content, String bizType, String bizId) {
         if (userId == null) {
             log.warn("站内信跳过：userId 为空, bizType={}, bizId={}", bizType, bizId);
-            return;
+            return null;
         }
         SiteMessage msg = new SiteMessage();
         msg.setUserId(userId);
@@ -54,10 +64,11 @@ public class DbMessageSender implements MessageSender {
         }
         siteMessageMapper.insert(msg);
         log.debug("站内信已写 userId={}, bizType={}, id={}", userId, bizType, msg.getId());
-        pushRealtime(msg);
+        return msg;
     }
 
-    private void pushRealtime(SiteMessage msg) {
+    /** 事务提交后的旁路 WebSocket 实时推送（失败仅打日志，不影响已落库状态）。 */
+    public void pushRealtime(SiteMessage msg) {
         if (realtimeMessagePush == null || msg.getUserId() == null) {
             return;
         }

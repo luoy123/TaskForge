@@ -1,15 +1,16 @@
 package com.zhq.taskforge.oa.mq;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,12 +28,14 @@ import com.alibaba.fastjson2.JSON;
 import com.zhq.taskforge.common.exception.ServiceException;
 import com.zhq.taskforge.oa.config.RocketMqProperties;
 import com.zhq.taskforge.oa.domain.MessageOutbox;
+import com.zhq.taskforge.oa.domain.SiteMessage;
 import com.zhq.taskforge.oa.domain.dto.SiteMessagePayload;
 import com.zhq.taskforge.oa.mapper.MessageOutboxMapper;
 import com.zhq.taskforge.oa.service.IMessageOutboxService;
 import com.zhq.taskforge.oa.service.impl.DbMessageSender;
 import com.zhq.taskforge.oa.service.impl.MessageOutboxServiceImpl;
 import com.zhq.taskforge.oa.service.impl.QueueMessageSender;
+import com.zhq.taskforge.oa.service.impl.WxMessageSender;
 
 class OutboxFlowTest {
 
@@ -138,7 +141,7 @@ class OutboxFlowTest {
     }
 
     @Test
-    void consumer_deliversAndMarksDone_andSkipsIdempotentlyWhenAlreadyDone() {
+    void consumer_deliversAtomicallyOnce_andSkipsIdempotentlyOnDuplicate() {
         SiteMessagePayload payload = new SiteMessagePayload();
         payload.setOutboxId("ob-3");
         payload.setUserId(1L);
@@ -151,32 +154,59 @@ class OutboxFlowTest {
         msg.setMsgId("MQ-3");
         msg.setBody(JSON.toJSONString(payload).getBytes(StandardCharsets.UTF_8));
 
+        WxMessageSender wxSender = mock(WxMessageSender.class);
         SiteMessageConsumer consumer = new SiteMessageConsumer();
         ReflectionTestUtils.setField(consumer, "props", props);
         ReflectionTestUtils.setField(consumer, "dbMessageSender", dbMessageSender);
         ReflectionTestUtils.setField(consumer, "outboxService", outboxService);
-        ReflectionTestUtils.setField(consumer, "outboxMapper", outboxMapper);
+        ReflectionTestUtils.setField(consumer, "wxMessageSender", wxSender);
 
-        // 首次消费：SENT -> 调 DbMessageSender 并 markDone
-        MessageOutbox sentRow = new MessageOutbox();
-        sentRow.setId("ob-3");
-        sentRow.setStatus(MessageOutbox.SENT);
-        when(outboxMapper.selectById("ob-3")).thenReturn(sentRow);
+        SiteMessage saved = new SiteMessage();
+        saved.setId("sm-1");
+        saved.setUserId(1L);
+
+        // 首次消费：consumeOnce 原子抢占成功并返回已落库消息 -> 触发实时推送与企微推送
+        when(outboxService.consumeOnce(any(SiteMessagePayload.class))).thenReturn(saved, (SiteMessage) null);
 
         ConsumeConcurrentlyStatus first = consumer.onMessages(List.of(msg), null);
         assertEquals(ConsumeConcurrentlyStatus.CONSUME_SUCCESS, first);
-        verify(dbMessageSender).send(1L, "指派", "内容", "task_assign", "99");
-        verify(outboxService).markDone("ob-3");
+        verify(dbMessageSender, times(1)).pushRealtime(saved);
+        verify(wxSender, times(1)).pushWeCom(1L, "指派", "内容");
 
-        // 重复投递：已 DONE -> 幂等跳过
-        MessageOutbox doneRow = new MessageOutbox();
-        doneRow.setId("ob-3");
-        doneRow.setStatus(MessageOutbox.DONE);
-        when(outboxMapper.selectById("ob-3")).thenReturn(doneRow);
-
+        // 重复投递：consumeOnce CAS 返回 null -> 幂等跳过，不再推送
         ConsumeConcurrentlyStatus second = consumer.onMessages(List.of(msg), null);
         assertEquals(ConsumeConcurrentlyStatus.CONSUME_SUCCESS, second);
-        verify(dbMessageSender).send(1L, "指派", "内容", "task_assign", "99"); // 仍只被调用 1 次
+        verify(dbMessageSender, times(1)).pushRealtime(any());
+        verify(wxSender, times(1)).pushWeCom(any(), any(), any());
+    }
+
+    @Test
+    void service_consumeOnce_usesCasClaimBeforeSavingSiteMessage() {
+        MessageOutboxServiceImpl service = new MessageOutboxServiceImpl();
+        ReflectionTestUtils.setField(service, "outboxMapper", outboxMapper);
+        ReflectionTestUtils.setField(service, "dbMessageSender", dbMessageSender);
+
+        SiteMessagePayload payload = new SiteMessagePayload();
+        payload.setOutboxId("ob-cas");
+        payload.setUserId(7L);
+        payload.setTitle("审批通过");
+        payload.setContent("已通过");
+        payload.setBizType("approve_pass");
+        payload.setBizId("P-1");
+
+        SiteMessage expected = new SiteMessage();
+        expected.setId("sm-cas");
+        when(outboxMapper.markDone("ob-cas")).thenReturn(1, 0);
+        when(dbMessageSender.saveOnly(7L, "审批通过", "已通过", "approve_pass", "P-1")).thenReturn(expected);
+
+        SiteMessage first = service.consumeOnce(payload);
+        assertNotNull(first);
+        assertEquals("sm-cas", first.getId());
+
+        // 并发/重复消费：markDone CAS 返回 0 -> 绝不重复落库
+        SiteMessage duplicate = service.consumeOnce(payload);
+        assertNull(duplicate);
+        verify(dbMessageSender, times(1)).saveOnly(7L, "审批通过", "已通过", "approve_pass", "P-1");
     }
 
     @Test
@@ -186,18 +216,13 @@ class OutboxFlowTest {
         payload.setUserId(2L);
         payload.setTitle("失败测试");
 
-        MessageOutbox sentRow = new MessageOutbox();
-        sentRow.setId("ob-4");
-        sentRow.setStatus(MessageOutbox.SENT);
-        when(outboxMapper.selectById("ob-4")).thenReturn(sentRow);
-        doThrow(new RuntimeException("db error")).when(dbMessageSender)
-                .send(any(), any(), any(), any(), any());
+        when(outboxService.consumeOnce(any(SiteMessagePayload.class)))
+                .thenThrow(new RuntimeException("db error"));
 
         SiteMessageConsumer consumer = new SiteMessageConsumer();
         ReflectionTestUtils.setField(consumer, "props", props);
         ReflectionTestUtils.setField(consumer, "dbMessageSender", dbMessageSender);
         ReflectionTestUtils.setField(consumer, "outboxService", outboxService);
-        ReflectionTestUtils.setField(consumer, "outboxMapper", outboxMapper);
 
         // 第 1 次失败（reconsumeTimes=0 -> attempt=1 < 3）：要求重试
         MessageExt firstAttempt = new MessageExt();

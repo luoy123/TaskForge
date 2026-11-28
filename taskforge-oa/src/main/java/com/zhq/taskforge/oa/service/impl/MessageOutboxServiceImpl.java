@@ -8,6 +8,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zhq.taskforge.common.exception.ServiceException;
 import com.zhq.taskforge.oa.domain.MessageOutbox;
+import com.zhq.taskforge.oa.domain.SiteMessage;
+import com.zhq.taskforge.oa.domain.dto.SiteMessagePayload;
 import com.zhq.taskforge.oa.mapper.MessageOutboxMapper;
 import com.zhq.taskforge.oa.service.IMessageOutboxService;
 
@@ -21,6 +23,9 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
 
     @Autowired
     private MessageOutboxMapper outboxMapper;
+
+    @Autowired
+    private DbMessageSender dbMessageSender;
 
     @Override
     public void enqueue(MessageOutbox row) {
@@ -49,6 +54,25 @@ public class MessageOutboxServiceImpl implements IMessageOutboxService {
         if (updated == 0) {
             throw new ServiceException("记录状态已变化，请刷新后重试");
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public SiteMessage consumeOnce(SiteMessagePayload payload) {
+        if (payload == null || payload.getOutboxId() == null) {
+            return null;
+        }
+        // 数据库行锁 CAS 抢占：只有唯一一次能从 PENDING(0)/SENT(1) 推进到 DONE(2)
+        int claimed = outboxMapper.markDone(payload.getOutboxId());
+        if (claimed == 0) {
+            return null;
+        }
+        return dbMessageSender.saveOnly(
+                payload.getUserId(),
+                payload.getTitle(),
+                payload.getContent(),
+                payload.getBizType(),
+                payload.getBizId());
     }
 
     @Override

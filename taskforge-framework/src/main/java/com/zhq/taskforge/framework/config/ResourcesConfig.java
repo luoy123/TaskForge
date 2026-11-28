@@ -9,7 +9,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import com.zhq.taskforge.common.config.TaskForgeConfig;
 
 /**
- * 把 /profile/** 映射到本地上传根目录，供头像等直链访问。
+ * 仅把 /profile/avatar/** 映射到本地上传目录的 avatar 子目录，供用户头像直链访问；
+ * 项目附件、公共文件、模板等统一走带鉴权的下载接口，避免绕权直访。
  */
 @Configuration
 public class ResourcesConfig implements WebMvcConfigurer {
@@ -20,12 +21,12 @@ public class ResourcesConfig implements WebMvcConfigurer {
         if (profile == null || profile.isBlank()) {
             return;
         }
-        File dir = new File(profile);
+        File dir = new File(profile, "avatar");
         String absolute = dir.isAbsolute() ? dir.getPath() : dir.getAbsolutePath();
         String location = "file:" + absolute.replace("\\", "/");
         if (!location.endsWith("/")) {
             location = location + "/";
         }
-        registry.addResourceHandler("/profile/**").addResourceLocations(location);
+        registry.addResourceHandler("/profile/avatar/**").addResourceLocations(location);
     }
 }

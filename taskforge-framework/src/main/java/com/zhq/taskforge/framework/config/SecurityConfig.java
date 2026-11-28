@@ -55,7 +55,7 @@ public class SecurityConfig {
                         "/doc.html", "/login", "/register",
                         "/v3/api-docs/**", "/swagger-ui/**", "/webjars/**",
                         "/favicon.ico", "/captchaImage",
-                        "/profile/**",
+                        "/profile/avatar/**",
                         "/public/link/open",
                         "/oa/wx/callback",
                         "/oauth2/token",
