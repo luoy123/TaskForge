@@ -1,5 +1,15 @@
 <template>
-  <div class="login-page">
+  <div class="login-page" :class="{ 'is-dark': themeStore.isDark }">
+    <div
+      class="bg-layer bg-light"
+      :style="{ backgroundImage: `url(${loginBgLight})` }"
+      aria-hidden="true"
+    />
+    <div
+      class="bg-layer bg-dark"
+      :style="{ backgroundImage: `url(${loginBgDark})` }"
+      aria-hidden="true"
+    />
     <button class="theme-fab" type="button" :title="themeStore.isDark ? '切换浅色' : '切换深色'" @click="themeStore.toggleTheme()">
       <el-icon :size="18"><Moon v-if="!themeStore.isDark" /><Sunny v-else /></el-icon>
     </button>
@@ -84,6 +94,8 @@ import { getCaptchaImage, register } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
 import { useThemeStore } from '@/stores/theme'
 import brandLogo from '@/assets/brand-logo.png'
+import loginBgLight from '@/assets/login-bg-light.jpg'
+import loginBgDark from '@/assets/login-bg-dark.jpg'
 
 const title = import.meta.env.VITE_APP_TITLE
 const router = useRouter()
@@ -243,25 +255,54 @@ onMounted(() => {
 .login-page {
   position: relative;
   min-height: 100vh;
+  overflow: hidden;
   display: grid;
   place-items: center;
   padding: 24px;
-  background:
-    radial-gradient(1200px 600px at 20% -10%, var(--tf-primary-soft), transparent 60%),
-    radial-gradient(900px 500px at 90% 110%, var(--tf-primary-soft), transparent 55%),
-    var(--tf-bg-page);
+  background: var(--tf-bg-page);
+}
+
+.bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.45s var(--tf-ease), transform 0.6s var(--tf-ease);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-light {
+  opacity: 1;
+}
+
+.bg-dark {
+  opacity: 0;
+}
+
+.login-page.is-dark {
+  .bg-light {
+    opacity: 0;
+  }
+
+  .bg-dark {
+    opacity: 1;
+  }
 }
 
 .theme-fab {
   position: absolute;
   top: 20px;
   right: 20px;
+  z-index: 2;
   width: 40px;
   height: 40px;
   border: 1px solid var(--tf-border);
   border-radius: 999px;
   background: var(--tf-bg-glass);
   backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
   color: var(--tf-text-secondary);
   cursor: pointer;
   display: grid;
@@ -275,10 +316,14 @@ onMounted(() => {
 }
 
 .login-card {
+  position: relative;
+  z-index: 1;
   width: min(420px, 92vw);
   border: 1px solid var(--tf-border) !important;
   border-radius: var(--tf-radius-lg) !important;
-  background: var(--tf-bg-surface) !important;
+  background: var(--tf-bg-glass) !important;
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
   box-shadow: var(--tf-shadow-md);
   padding: 12px 8px 8px;
 
