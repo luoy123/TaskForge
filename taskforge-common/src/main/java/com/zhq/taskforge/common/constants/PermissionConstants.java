@@ -1,5 +1,11 @@
 package com.zhq.taskforge.common.constants;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * 权限常量类
  * 统一管理系统权限字符串
@@ -294,5 +300,32 @@ public class PermissionConstants {
     /** 异步消息 Outbox 运维权限常量 */
     public static final String TOOL_ASYNC_LIST = "tool:async:list";
     public static final String TOOL_ASYNC_RETRY = "tool:async:retry";
+
+    private static volatile Set<String> ALL_PERMISSIONS;
+
+    /**
+     * 收集本类中所有 public static final String 权限常量，供超级管理员兜底授权使用，
+     * 避免菜单表尚未补齐个别按钮 perms 时导致 hasAnyAuthority 误拦 admin。
+     */
+    public static Set<String> allPermissions() {
+        if (ALL_PERMISSIONS == null) {
+            Set<String> perms = new HashSet<>();
+            for (Field field : PermissionConstants.class.getDeclaredFields()) {
+                int mod = field.getModifiers();
+                if (Modifier.isPublic(mod) && Modifier.isStatic(mod) && Modifier.isFinal(mod)
+                        && field.getType() == String.class) {
+                    try {
+                        Object val = field.get(null);
+                        if (val instanceof String s && !s.isBlank()) {
+                            perms.add(s.trim());
+                        }
+                    } catch (IllegalAccessException ignored) {
+                    }
+                }
+            }
+            ALL_PERMISSIONS = Collections.unmodifiableSet(perms);
+        }
+        return ALL_PERMISSIONS;
+    }
 
 }

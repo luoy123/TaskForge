@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import com.zhq.taskforge.common.constants.PermissionConstants;
 import com.zhq.taskforge.common.core.domain.entity.SysRole;
 import com.zhq.taskforge.common.core.domain.entity.SysUser;
 import com.zhq.taskforge.common.core.domain.model.LoginUser;
@@ -47,17 +48,28 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         userByName.setRoles(roles);
 
         // 2.该用户的所有菜单权限（并集）
+        Set<String> permSet = new HashSet<>();
         List<String> permissions;
         if (Long.valueOf(1L).equals(userByName.getUserId())) {
             permissions = sysMenuMapper.selectPermsAll();
+            // 超级管理员兜底拥有所有代码级权限常量及通配符，防止菜单表缺少细粒度权限字导致 hasAnyAuthority 403
+            permSet.addAll(PermissionConstants.allPermissions());
+            permSet.add("*:*:*");
         } else {
             permissions = sysMenuMapper.selectPermsByUserId(userByName.getUserId());
+        }
+        if (permissions != null) {
+            for (String p : permissions) {
+                if (p != null && !p.isBlank()) {
+                    permSet.add(p.trim());
+                }
+            }
         }
         LoginUser loginUser = new LoginUser();
         loginUser.setUserId(userByName.getUserId());
         loginUser.setUser(userByName);
         loginUser.setDeptId(userByName.getDeptId());
-        loginUser.setPermissions(new HashSet<>(permissions == null ? List.of() : permissions));
+        loginUser.setPermissions(permSet);
         return loginUser;
     }
 

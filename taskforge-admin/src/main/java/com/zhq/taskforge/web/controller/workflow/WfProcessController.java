@@ -37,14 +37,16 @@ public class WfProcessController {
     @PostMapping("/deployBuiltin")
     @Operation(summary = "部署内置任务审批 BPMN")
     @Log(title = "流程部署", businessType = BusinessType.INSERT)
-    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.WORKFLOW_PROCESS_DEPLOY + "')")
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.WORKFLOW_PROCESS_DEPLOY + "','"
+            + PermissionConstants.WF_MODEL_DEPLOY + "')")
     public R<String> deployBuiltin() {
         return R.ok(wfProcessService.deployBuiltinTaskApprove());
     }
 
     @GetMapping("/definition/{processKey}")
     @Operation(summary = "查询最新流程定义")
-    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.WORKFLOW_PROCESS_LIST + "')")
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.WORKFLOW_PROCESS_LIST + "','"
+            + PermissionConstants.WF_DEPLOY_LIST + "','workflow:process:todoList','workflow:process:startList')")
     public R<Map<String, Object>> latestDefinition(@PathVariable String processKey) {
         return R.ok(wfProcessService.latestDefinition(processKey));
     }
@@ -59,14 +61,14 @@ public class WfProcessController {
 
     @GetMapping("/todoList")
     @Operation(summary = "我的待办")
-    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.WORKFLOW_PROCESS_LIST + "')")
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.WORKFLOW_PROCESS_LIST + "','workflow:process:todoList')")
     public R<List<WfTaskVo>> todoList() {
         return R.ok(wfProcessService.todoList());
     }
 
     @GetMapping("/finishedList")
     @Operation(summary = "我的已办")
-    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.WORKFLOW_PROCESS_LIST + "')")
+    @PreAuthorize("hasAnyAuthority('" + PermissionConstants.WORKFLOW_PROCESS_LIST + "','workflow:process:finishedList')")
     public R<List<WfTaskVo>> finishedList() {
         return R.ok(wfProcessService.finishedList());
     }
