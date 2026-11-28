@@ -26,7 +26,9 @@ service.interceptors.response.use(
     }
     const res = response.data
     if (res.code !== 200) {
-      ElMessage.error(res.message || '请求失败')
+      if (!response.config?.silent) {
+        ElMessage.error(res.message || '请求失败')
+      }
       if (res.code === 401) {
         // 并发请求可能同时 401：只处理一次，避免连清 token / 连跳登录
         if (!window.__tf_401_handling) {
@@ -45,7 +47,9 @@ service.interceptors.response.use(
     return response
   },
   (error) => {
-    ElMessage.error(error.message || '网络异常')
+    if (!error.config?.silent) {
+      ElMessage.error(error.message || '网络异常')
+    }
     return Promise.reject(error)
   },
 )

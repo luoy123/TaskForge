@@ -2,7 +2,7 @@
   <el-container class="layout" :class="{ 'is-collapsed': collapsed }">
     <el-aside :width="asideWidth" class="aside">
       <div class="brand">
-        <span class="brand-mark">TF</span>
+        <img :src="brandLogo" alt="TaskForge" class="brand-logo" />
         <span v-show="!collapsed" class="brand-text">TaskForge</span>
       </div>
       <el-scrollbar class="aside-scroll">
@@ -59,8 +59,8 @@
 
           <el-dropdown trigger="click" @command="onUserCommand">
             <div class="user-chip">
-              <el-avatar :size="30" :src="avatarSrc" class="avatar">
-                {{ avatarLetter }}
+              <el-avatar :size="32" :src="avatarSrc" class="avatar" @error="onAvatarError">
+                <img :src="defaultAvatar" alt="avatar" />
               </el-avatar>
               <span class="uname">{{ displayName }}</span>
               <el-icon class="chev"><ArrowDown /></el-icon>
@@ -104,6 +104,8 @@ import { usePermissionStore } from '@/stores/permission'
 import { useThemeStore } from '@/stores/theme'
 import SidebarItem from './SidebarItem.vue'
 import MessageDrawer from '@/components/oa/MessageDrawer.vue'
+import brandLogo from '@/assets/brand-logo.png'
+import defaultAvatar from '@/assets/default-avatar.jpg'
 
 const route = useRoute()
 const router = useRouter()
@@ -123,15 +125,13 @@ const displayName = computed(
   () => userStore.nickName || userStore.name || '未拉取用户信息',
 )
 
-const avatarLetter = computed(() => {
-  const n = displayName.value
-  return n && n !== '未拉取用户信息' ? n.slice(0, 1).toUpperCase() : '?'
-})
+const avatarFailed = ref(false)
 
-/** /profile/... → 经 vite 代理到后端 */
+/** /profile/... → 经代理到后端；未上传或加载失败时使用内置精致头像 */
 const avatarSrc = computed(() => {
+  if (avatarFailed.value) return defaultAvatar
   const a = userStore.avatar
-  if (!a) return ''
+  if (!a) return defaultAvatar
   if (a.startsWith('http://') || a.startsWith('https://') || a.startsWith('data:')) {
     return a
   }
@@ -141,6 +141,11 @@ const avatarSrc = computed(() => {
   }
   return a
 })
+
+function onAvatarError() {
+  avatarFailed.value = true
+  return true
+}
 
 onMounted(async () => {
   if (userStore.token && !userStore.name) {
@@ -201,6 +206,7 @@ async function handleAvatarUpload(option) {
   try {
     const { data: res } = await uploadAvatar(form)
     const imgUrl = res.data?.imgUrl || ''
+    avatarFailed.value = false
     userStore.setAvatar(imgUrl)
     ElMessage.success('头像已更新')
     option.onSuccess?.()
@@ -249,18 +255,13 @@ function onLogout() {
     border-bottom: 1px solid var(--tf-border-subtle);
   }
 
-  .brand-mark {
-    width: 28px;
-    height: 28px;
+  .brand-logo {
+    width: 30px;
+    height: 30px;
     border-radius: 8px;
-    display: grid;
-    place-items: center;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--tf-on-primary);
-    background: linear-gradient(145deg, var(--tf-primary), var(--tf-primary-hover));
+    object-fit: cover;
     flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 113, 227, 0.24);
   }
 
   .brand-text {
@@ -381,10 +382,9 @@ function onLogout() {
 }
 
 .avatar {
-  background: var(--tf-primary);
-  color: var(--tf-on-primary);
-  font-size: 13px;
-  font-weight: 600;
+  background: var(--tf-bg-subtle);
+  border: 1px solid var(--tf-border);
+  box-shadow: var(--tf-shadow-xs);
 }
 
 .uname {

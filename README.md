@@ -44,9 +44,10 @@ TaskForge 是一套面向企业团队的全栈项目与协同管理平台，后�
 - **系统监控**：服务硬件/JVM 指标监控（OSHI）、Redis 缓存监控、在线用户管理、登录日志与 AOP 操作日志。
 - **定时调度与代码生成**：Quartz 定时任务管理与执行日志（含逾期任务扫描等）；基于 Velocity 的在线表导入、字段配置、代码预览与 ZIP 下载；内置 Knife4j OpenAPI 3 在线文档页。
 
-### 6. 现代前端体验
-- **Apple / macOS HIG 极简专业视觉**：浅灰画布、温润大圆角卡片与轻毛玻璃侧栏/顶栏设计。
+### 6. 现代前端体验与云端 CI/CD
+- **Apple / macOS HIG 极简专业视觉**：浅灰画布、温润大圆角卡片、定制品牌视觉图标与轻毛玻璃侧栏/顶栏设计；首页工作台内置实时 KPI、任务聚焦、项目进展与任务健康度环形看板。
 - **浅色 / 深色主题无缝切换**：基于 Element Plus CSS 变量与语义 Token，支持持久化偏好与首屏防闪烁。
+- **自动化部署（CI/CD）**：集成 GitHub Actions 流水线，推送 `main` 分支后自动在云端完成 Maven JAR 与 Vite 静态产物构建，并同步部署至 AWS EC2（Docker Compose + Nginx HTTPS + WebSocket 代理）。
 
 ---
 
@@ -77,6 +78,7 @@ flowchart LR
 | **消息与集成** | Spring WebSocket、RocketMQ Client 5.1.4（Outbox 模式）、企业微信 API |
 | **文档与工具** | Knife4j OpenAPI 3（4.5.0）、EasyExcel 3.3.2、Fastjson2 2.0.16、Velocity 2.3、OSHI 6.6.5 |
 | **前端核心** | Vue 3.5.41、Vite 8.2.2、Vue Router 4.6.4、Pinia 4.0.3、Element Plus 2.14.5、Axios 1.20、Sass |
+| **部署与运维** | Docker Compose、Nginx（HTTPS / WebSocket 代理）、Certbot、GitHub Actions CI/CD |
 
 ---
 

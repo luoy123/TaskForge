@@ -6,7 +6,7 @@
 
     <el-card class="login-card" shadow="never">
       <div class="brand-row">
-        <span class="brand-mark">TF</span>
+        <img :src="brandLogo" alt="TaskForge" class="brand-logo" />
         <h1>{{ title }}</h1>
       </div>
       <p class="hint">专注协同的项目与任务工作台</p>
@@ -83,6 +83,7 @@ import { ElMessage } from 'element-plus'
 import { getCaptchaImage, register } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
 import { useThemeStore } from '@/stores/theme'
+import brandLogo from '@/assets/brand-logo.png'
 
 const title = import.meta.env.VITE_APP_TITLE
 const router = useRouter()
@@ -288,16 +289,12 @@ onMounted(() => {
     margin-bottom: 8px;
   }
 
-  .brand-mark {
-    width: 36px;
-    height: 36px;
+  .brand-logo {
+    width: 40px;
+    height: 40px;
     border-radius: 10px;
-    display: grid;
-    place-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--tf-on-primary);
-    background: linear-gradient(145deg, var(--tf-primary), var(--tf-primary-hover));
+    object-fit: cover;
+    box-shadow: 0 4px 14px rgba(0, 113, 227, 0.28);
   }
 
   h1 {
