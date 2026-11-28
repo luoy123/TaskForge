@@ -16,11 +16,11 @@
         </p>
       </div>
       <div class="hero-actions">
-        <el-button type="primary" round class="hero-btn" @click="goTo('/project/task')">
+        <el-button type="primary" round class="hero-btn" @click="goTo(myTaskRoute)">
           <el-icon><Tickets /></el-icon>
           <span>进入任务看板</span>
         </el-button>
-        <el-button round class="hero-btn ghost" @click="goTo('/workflow/todo')">
+        <el-button round class="hero-btn ghost" @click="goTo(todoRoute)">
           <el-icon><Stamp /></el-icon>
           <span>待办审批</span>
           <span v-if="todoCount > 0" class="pill-count">{{ todoCount }}</span>
@@ -80,7 +80,7 @@
                 </button>
               </div>
             </div>
-            <el-button link type="primary" @click="goTo('/project/task')">
+            <el-button link type="primary" @click="goTo(myTaskRoute)">
               查看全部
               <el-icon class="ml-4"><ArrowRight /></el-icon>
             </el-button>
@@ -348,25 +348,45 @@ function onAvatarError() {
 
 const displayRoles = computed(() => (userStore.roles.length ? userStore.roles : ['成员']))
 
-/** 从动态侧栏菜单中解析项目列表入口，不存在时回退任务列表 */
-const projectListRoute = computed(() => {
-  const stack = [...(permissionStore.sidebarRouters || [])]
+/** 从动态侧栏菜单中按 component 或 path 解析真实路由，避免硬编码路径失配 */
+function findMenuRoute(keywords, fallback) {
+  const stack = (permissionStore.sidebarRouters || []).map((r) => ({
+    ...r,
+    _fullPath: String(r?.path || '').startsWith('/') ? String(r.path) : `/${String(r?.path || '')}`,
+  }))
   while (stack.length) {
     const item = stack.shift()
-    const path = String(item?.path || '')
-    if (path.includes('my-project') || path.includes('project/list')) {
-      return path.startsWith('/') ? path : `/${path}`
+    const full = item._fullPath.replace(/\/+/g, '/')
+    const comp = String(item?.component || '')
+    if (keywords.some((k) => comp === k || comp.includes(k) || full.endsWith(k))) {
+      return full
     }
     if (Array.isArray(item?.children)) {
       for (const child of item.children) {
-        const base = path.replace(/\/$/, '')
+        const base = full.replace(/\/$/, '')
         const seg = String(child?.path || '').replace(/^\//, '')
-        stack.push({ ...child, path: seg ? `${base}/${seg}` : base })
+        stack.push({
+          ...child,
+          _fullPath: seg ? `${base}/${seg}` : base,
+        })
       }
     }
   }
-  return '/project/task'
-})
+  return fallback
+}
+
+const projectListRoute = computed(() =>
+  findMenuRoute(['pmhub-project/my-project', '/my-project'], '/pmhub-project/my-project'),
+)
+const myTaskRoute = computed(() =>
+  findMenuRoute(['pmhub-project/my-task', '/my-task'], '/pmhub-project/my-task'),
+)
+const todoRoute = computed(() =>
+  findMenuRoute(['workflow/work/todo', '/work/todo'], '/work/todo'),
+)
+const serverRoute = computed(() =>
+  findMenuRoute(['monitor/server/index', '/monitor/server'], '/monitor/server'),
+)
 
 const normalTaskCount = computed(() => {
   const total = Number(stats.value.taskNum ?? 0)
@@ -410,7 +430,7 @@ const cards = computed(() => {
       progress: healthRate.value,
       icon: 'List',
       tone: 'indigo',
-      to: '/project/task',
+      to: myTaskRoute.value,
     },
     {
       key: 'today',
@@ -420,7 +440,7 @@ const cards = computed(() => {
       progress: todayPct,
       icon: 'Calendar',
       tone: 'green',
-      to: '/project/task',
+      to: myTaskRoute.value,
     },
     {
       key: 'overdue',
@@ -430,18 +450,18 @@ const cards = computed(() => {
       progress: overduePct,
       icon: 'Warning',
       tone: overdue > 0 ? 'red' : 'orange',
-      to: '/project/task',
+      to: myTaskRoute.value,
     },
   ]
 })
 
 const shortcuts = computed(() => [
   { title: '项目管理', sub: '进度与成员', icon: 'FolderOpened', tone: 'blue', to: projectListRoute.value },
-  { title: '任务清单', sub: '排期与跟进', icon: 'Checked', tone: 'indigo', to: '/project/task' },
-  { title: '待办审批', sub: todoCount.value > 0 ? `${todoCount.value} 条待办` : '流程流转', icon: 'Stamp', tone: 'green', to: '/workflow/todo' },
+  { title: '任务清单', sub: '排期与跟进', icon: 'Checked', tone: 'indigo', to: myTaskRoute.value },
+  { title: '待办审批', sub: todoCount.value > 0 ? `${todoCount.value} 条待办` : '流程流转', icon: 'Stamp', tone: 'green', to: todoRoute.value },
   { title: '公共网盘', sub: '文件与分享', icon: 'Files', tone: 'orange', to: '/public/file' },
   { title: '文档记录', sub: '知识沉淀', icon: 'Document', tone: 'purple', to: '/document/data' },
-  { title: '服务监控', sub: 'JVM 与缓存', icon: 'Monitor', tone: 'teal', to: '/monitor/server' },
+  { title: '服务监控', sub: 'JVM 与缓存', icon: 'Monitor', tone: 'teal', to: serverRoute.value },
 ])
 
 function goTo(path) {
@@ -453,7 +473,7 @@ function openProjectTasks(projectId) {
   if (projectId) {
     router.push({ path: '/project/task', query: { projectId } })
   } else {
-    router.push('/project/task')
+    router.push(myTaskRoute.value)
   }
 }
 

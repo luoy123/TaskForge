@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <div class="head">
-      <el-button link type="primary" @click="router.push('/project/list')">← 返回项目</el-button>
+      <el-button link type="primary" @click="router.push('/pmhub-project/my-project')">← 返回项目</el-button>
       <span class="title">任务列表</span>
       <span v-if="projectId" class="pid">projectId: {{ projectId }}</span>
     </div>
